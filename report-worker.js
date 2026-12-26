@@ -58,14 +58,14 @@ function render(d){
 }
 function sendReport(){var b={cardio:chosen('cardio'),speed:document.getElementById('speed').value,incline:document.getElementById('incline').value,duration:document.getElementById('duration').value,strength:chosen('strength'),stretch:chosen('stretch'),posture:chosen('posture')};api('/api/me/workouts',{method:'POST',body:JSON.stringify(b)}).then(function(){alert('הדיווח נשלח למאמן ✅');load()}).catch(function(e){alert(e.message)})}
 load();
-</script></body></html>`;
+</script><script src="https://zeev-clients.vercel.app/install.js" defer></script></body></html>`;
 export default{async fetch(req,env){
  const path=new URL(req.url).pathname;
  if(req.method==='OPTIONS')return new Response(null,{headers:CORS});
  try{
   await init(env.DB);
   if(path==='/'||path==='/api/health')return json({ok:true,service:'zeev-clients-api'});
-  if(path.startsWith('/t/')||path.startsWith('/report/'))return new Response(PAGE,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+  if(path.startsWith('/report/')&&path.endsWith('/manifest.webmanifest')){const start=path.replace(/\/manifest\.webmanifest$/,'');return new Response(JSON.stringify({name:'הדיווח שלי - זאב ניסים',short_name:'הדיווח שלי',lang:'he',dir:'rtl',start_url:start,scope:'/',display:'standalone',background_color:'#0f172a',theme_color:'#0f172a',icons:[{src:'https://zeev-sport.vercel.app/logo-red.jpg',sizes:'192x192',type:'image/jpeg',purpose:'any'},{src:'https://zeev-sport.vercel.app/logo-red.jpg',sizes:'512x512',type:'image/jpeg',purpose:'any'}]}),{headers:{'Content-Type':'application/manifest+json; charset=utf-8'}})} if(path.startsWith('/t/')||path.startsWith('/report/'))return new Response(PAGE,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
   if(path.startsWith('/api/me')){
    const c=await meByToken(env.DB,req.headers.get('X-Token')||'');
    if(!c)return json({error:'קישור לא תקין'},401);
