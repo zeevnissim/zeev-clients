@@ -1,6 +1,6 @@
 /* Coach UI: plan file/image per trainee. Level stays coach-only (not sent to trainee page). */
 (function () {
-  function pw() { return sessionStorage.getItem('zc_pw') || ''; }
+  function pw() { return sessionStorage.getItem('coachPw') || ''; }
   function curClient() {
     try { if (typeof window.cur === 'function') return window.cur(); } catch (e) {}
     try { return (window.clients || []).find(function (c) { return c.id === window.currentId; }); } catch (e) { return null; }
