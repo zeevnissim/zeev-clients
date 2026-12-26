@@ -45,7 +45,7 @@ function render(d){
  h+='<div class="card"><h2>📈 ההתקדמות השבועית שלי</h2><div class="grid"><div>דיווחים השבוע<div class="big">'+week+'</div></div><div>משקל אחרון<div class="big">'+(last&&last.weight!=null?last.weight+' ק"ג':'—')+'</div></div></div></div>';
  h+='<div class="card"><h2>🎯 התוכנית שלי</h2>'+(d.goal?'<div class="muted">מטרה: '+esc(d.goal)+'</div>':'')+'<pre>'+esc(d.plan||'המאמן עוד לא הזין תוכנית.')+'</pre></div>';
  h+='<div class="card"><h2>✅ דיווח ביצוע</h2>';
- h+='<div class="sec"><h2>🏃 אירובי</h2>'+radios('cardio',['ריצה','הליכה'])+'<div class="grid"><div><label>מהירות</label><input type="number" step="0.1" id="speed"></div><div><label>שיפוע</label><input type="number" step="0.1" id="incline"></div><div><label>זמן (דקות)</label><input type="number" step="1" id="duration"></div></div></div>';
+ h+='<div class="sec"><h2>🏃 אירובי</h2>'+radios('cardio',['ריצה','הליכה','שחייה'])+'<div class="grid"><div><label>מהירות</label><input type="number" step="0.1" id="speed"></div><div><label>שיפוע</label><input type="number" step="0.1" id="incline"></div><div><label>זמן (דקות)</label><input type="number" step="1" id="duration"></div></div></div>';
  h+='<div class="sec"><h2>🏋️ כוח</h2>'+radios('strength',['בוצע לפי התוכנית','לא בוצע','בוצע חלקי'])+'</div>';
  h+='<div class="sec"><h2>🧘 מתיחות</h2>'+radios('stretch',['בוצע','לא בוצע'])+'</div>';
  h+='<div class="sec"><h2>🧍 יציבה</h2>'+radios('posture',['בוצע','לא בוצע'])+'</div>';
@@ -72,7 +72,7 @@ export default{async fetch(req,env){
    if(path==='/api/me'&&req.method==='GET')return json(await meData(env.DB,c));
    if(path==='/api/me/workouts'&&req.method==='POST'){
     const b=await req.json();
-    const cardio=pick(b.cardio,['ריצה','הליכה']),strength=pick(b.strength,['בוצע לפי התוכנית','לא בוצע','בוצע חלקי']),stretch=pick(b.stretch,['בוצע','לא בוצע']),posture=pick(b.posture,['בוצע','לא בוצע']);
+    const cardio=pick(b.cardio,['ריצה','הליכה','שחייה']),strength=pick(b.strength,['בוצע לפי התוכנית','לא בוצע','בוצע חלקי']),stretch=pick(b.stretch,['בוצע','לא בוצע']),posture=pick(b.posture,['בוצע','לא בוצע']);
     if(!cardio&&!strength&&!stretch&&!posture)return json({error:'יש למלא לפחות חלק אחד בדיווח'},400);
     const parts=[];
     if(cardio)parts.push('אירובי: '+cardio+(num(b.speed)!=null?' מהירות '+num(b.speed):'')+(num(b.incline)!=null?' שיפוע '+num(b.incline):'')+(num(b.duration)!=null?' זמן '+num(b.duration)+' דק׳':''));
