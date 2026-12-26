@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/report/:slug", "destination": "https://zeev-clients-api.zeev182.workers.dev/report/:slug" },
+    { "source": "/report/:slug", "destination": "https://zeev-clients-api.zeev182.workers.dev/report/:slug" },     { "source": "/report/:slug/manifest.webmanifest", "destination": "https://zeev-clients-api.zeev182.workers.dev/report/:slug/manifest.webmanifest" },
     { "source": "/api/:path*", "destination": "https://zeev-clients-api.zeev182.workers.dev/api/:path*" }
   ]
 }
