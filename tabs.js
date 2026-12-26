@@ -57,8 +57,8 @@
     });
     if (id === 'list') {
       panel.style.display = 'none';
-      if (detail && detail.style.display !== 'none' && currentId) { home.style.display = 'none'; }
-      else { home.style.display = ''; if (detail) detail.style.display = 'none'; }
+      if (detail && !detail.classList.contains('hidden') && currentId) { home.style.display = 'none'; detail.style.display = ''; }
+      else { home.classList.remove('hidden'); home.style.display = ''; if (detail) { detail.classList.add('hidden'); detail.style.display = ''; } }
     } else {
       home.style.display = 'none';
       if (detail) detail.style.display = 'none';
