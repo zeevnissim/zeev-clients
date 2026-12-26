@@ -44,7 +44,7 @@
   function applyServer(serverClients, openNewId) {
     snapshot = serverClients;
     clients = serverClients.map(toLocal);
-    localStorage.setItem('zeevClients', JSON.stringify(clients));
+    localStorage.setItem('zeevClientsV1', JSON.stringify(clients));
     render();
     if (openNewId) { openClient(openNewId); }
     else if (currentId && clients.some(function (c) { return String(c.id) === String(currentId); })) { renderDetail(); }
