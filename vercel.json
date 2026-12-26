@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    { "source": "/report/:slug", "destination": "https://zeev-clients-api.zeev182.workers.dev/report/:slug" },
+    { "source": "/api/:path*", "destination": "https://zeev-clients-api.zeev182.workers.dev/api/:path*" }
+  ]
+}
+
+
+
+
+
+
