@@ -1,9 +1,10 @@
-// PWA icons: serve the red logo as true square PNGs (192x192 / 512x512)
-// from this origin, so Chrome accepts the app as installable.
+// PWA icons: serve the red logo as true square PNGs from this origin:
+// 192/512 for Android Chrome, 180 for iPhone apple-touch-icon.
 // The source logo is 569x426 (not square), which made Chrome refuse
-// installation when it was declared as 192x192/512x512 in the manifest.
+// installation when declared as square in the manifest.
 export default async function handler(req, res) {
-  const size = req.query.size === '192' ? 192 : 512;
+  const allowed = ['180', '192', '512'];
+  const size = allowed.includes(req.query.size) ? Number(req.query.size) : 512;
   const src = 'https://images.weserv.nl/?url=zeev-sport.vercel.app/logo-red.jpg'
     + '&w=' + size + '&h=' + size + '&fit=contain&bg=ffffff&output=png';
   try {
