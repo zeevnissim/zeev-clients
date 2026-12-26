@@ -11,7 +11,7 @@ async function init(db){
   db.prepare("CREATE TABLE IF NOT EXISTS clients (id TEXT PRIMARY KEY,name TEXT,phone TEXT,goal TEXT,age TEXT,height TEXT,startWeight TEXT,plan TEXT,token TEXT UNIQUE,created TEXT)"),
   db.prepare("CREATE TABLE IF NOT EXISTS workouts (id TEXT PRIMARY KEY,client_id TEXT,date TEXT,type TEXT,notes TEXT,source TEXT,cardio TEXT,speed REAL,incline REAL,duration REAL,strength TEXT,stretch TEXT,posture TEXT)"),
   db.prepare("CREATE TABLE IF NOT EXISTS measures (id TEXT PRIMARY KEY,client_id TEXT,date TEXT,weight REAL,bodyfat REAL,waist REAL,chest REAL,hips REAL,arm REAL,thigh REAL,source TEXT)")]);
- for(const c of [['cardio','TEXT'],['speed','REAL'],['incline','REAL'],['duration','REAL'],['strength','TEXT'],['stretch','TEXT'],['posture','TEXT']]){try{await db.prepare('ALTER TABLE workouts ADD COLUMN '+c[0]+' '+c[1]).run()}catch(e){}}
+ try{await db.prepare('ALTER TABLE clients ADD COLUMN slug TEXT').run()}catch(e){} for(const c of [['cardio','TEXT'],['speed','REAL'],['incline','REAL'],['duration','REAL'],['strength','TEXT'],['stretch','TEXT'],['posture','TEXT']]){try{await db.prepare('ALTER TABLE workouts ADD COLUMN '+c[0]+' '+c[1]).run()}catch(e){}}
 }
 function isCoach(req,env){const p=req.headers.get('X-Coach')||'';return !!env.COACH_PASSWORD&&p.length>0&&p===env.COACH_PASSWORD}
 function wmap(w){return{id:w.id,date:w.date,type:w.type,notes:w.notes,source:w.source,cardio:w.cardio||'',speed:w.speed,incline:w.incline,duration:w.duration,strength:w.strength||'',stretch:w.stretch||'',posture:w.posture||''}}
@@ -20,15 +20,15 @@ async function allClients(db){
  const cs=(await db.prepare('SELECT * FROM clients ORDER BY created').all()).results;
  const ws=(await db.prepare('SELECT * FROM workouts ORDER BY date DESC').all()).results;
  const ms=(await db.prepare('SELECT * FROM measures ORDER BY date DESC').all()).results;
- return cs.map(c=>({id:c.id,name:c.name,phone:c.phone,goal:c.goal,age:c.age,height:c.height,startWeight:c.startWeight,plan:c.plan,token:c.token,workouts:ws.filter(w=>w.client_id===c.id).map(wmap),measures:ms.filter(m=>m.client_id===c.id).map(mmap)}));
+ return cs.map(c=>({id:c.id,name:c.name,phone:c.phone,goal:c.goal,age:c.age,height:c.height,startWeight:c.startWeight,plan:c.plan,token:c.token,slug:c.slug||'',workouts:ws.filter(w=>w.client_id===c.id).map(wmap),measures:ms.filter(m=>m.client_id===c.id).map(mmap)}));
 }
-async function meByToken(db,t){if(!t||t.length<20)return null;return db.prepare('SELECT * FROM clients WHERE token=?').bind(t).first()}
+async function meByToken(db,t){if(!t||t.length<8)return null;return db.prepare('SELECT * FROM clients WHERE token=? OR slug=?').bind(t,t).first()}
 async function meData(db,c){
  const ws=(await db.prepare('SELECT * FROM workouts WHERE client_id=? ORDER BY date DESC').bind(c.id).all()).results;
  const ms=(await db.prepare('SELECT * FROM measures WHERE client_id=? ORDER BY date DESC').bind(c.id).all()).results;
  return{name:c.name,goal:c.goal,plan:c.plan,workouts:ws.map(wmap),measures:ms.map(mmap)};
 }
-const PAGE=`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>הדיווח שלי</title>
+function slugBase(name){const map={'א':'a','ב':'b','ג':'g','ד':'d','ה':'h','ו':'v','ז':'z','ח':'h','ט':'t','י':'y','כ':'k','ך':'k','ל':'l','מ':'m','ם':'m','נ':'n','ן':'n','ס':'s','ע':'a','פ':'p','ף':'p','צ':'ts','ץ':'ts','ק':'k','ר':'r','ש':'sh','ת':'t'};let out='';for(const ch of String(name||'').toLowerCase()){if(map[ch])out+=map[ch];else if(/[a-z0-9]/.test(ch))out+=ch;else out+='-'}out=out.replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,24).replace(/-$/,'');return out||'client'} function randCode(){const a=new Uint8Array(8);crypto.getRandomValues(a);return Array.from(a,b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('')} const PAGE=`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>הדיווח שלי</title>
 <style>body{font-family:Arial,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:16px}.wrap{max-width:640px;margin:0 auto}.card{background:#1e293b;border-radius:16px;padding:18px;margin:14px 0}h1{font-size:26px}h2{font-size:19px;color:#38bdf8}label{display:block;margin:10px 0 4px;font-size:14px}input{width:100%;padding:11px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;box-sizing:border-box}button{width:100%;padding:13px;border:0;border-radius:12px;background:#0284c7;color:#fff;font-size:16px;font-weight:bold;margin-top:14px;cursor:pointer}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row{border-top:1px solid #334155;padding:9px 0}.big{font-size:30px;font-weight:bold;color:#4ade80}.muted{color:#94a3b8;font-size:14px}pre{white-space:pre-wrap;font-family:inherit}.choice{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.choice label{flex:1;text-align:center;background:#0f172a;border:1px solid #475569;border-radius:10px;padding:11px 6px;cursor:pointer;margin:0}.choice input{width:auto;margin-inline-end:6px}.sec{border-top:1px solid #334155;padding-top:10px;margin-top:14px}</style></head>
 <body><div class="wrap"><h1 id="hello">שלום 👋</h1><div id="app">טוען…</div></div><script>
 var token=location.pathname.split('/').filter(Boolean).pop();
@@ -65,7 +65,7 @@ export default{async fetch(req,env){
  try{
   await init(env.DB);
   if(path==='/'||path==='/api/health')return json({ok:true,service:'zeev-clients-api'});
-  if(path.startsWith('/t/'))return new Response(PAGE,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+  if(path.startsWith('/t/')||path.startsWith('/report/'))return new Response(PAGE,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
   if(path.startsWith('/api/me')){
    const c=await meByToken(env.DB,req.headers.get('X-Token')||'');
    if(!c)return json({error:'קישור לא תקין'},401);
@@ -89,11 +89,11 @@ export default{async fetch(req,env){
    if(path==='/api/coach/clients'&&req.method==='GET')return json({clients:await allClients(env.DB)});
    if(path==='/api/coach/clients'&&req.method==='PUT'){
     const b=await req.json(),clients=Array.isArray(b.clients)?b.clients:[],del=b.deleted||{};
-    const tokenOf={};(await env.DB.prepare('SELECT id,token FROM clients').all()).results.forEach(r=>{tokenOf[r.id]=r.token});
+    const tokenOf={},slugOf={},usedSlugs={};(await env.DB.prepare('SELECT id,token,slug FROM clients').all()).results.forEach(r=>{tokenOf[r.id]=r.token;slugOf[r.id]=r.slug;if(r.slug)usedSlugs[r.slug]=1});
     const stmts=[];
     for(const c of clients){
      if(!c.id||!c.name)continue;
-     stmts.push(env.DB.prepare('INSERT INTO clients (id,name,phone,goal,age,height,startWeight,plan,token,created) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,phone=excluded.phone,goal=excluded.goal,age=excluded.age,height=excluded.height,startWeight=excluded.startWeight,plan=excluded.plan,token=excluded.token').bind(s(c.id,60),s(c.name,120),s(c.phone,40),s(c.goal,300),s(c.age,10),s(c.height,10),s(c.startWeight,10),s(c.plan,8000),c.token||tokenOf[c.id]||newToken(),new Date().toISOString()));
+     let slug=c.slug||slugOf[c.id]||'';if(!slug){do{slug=slugBase(c.name)+'-'+randCode()}while(usedSlugs[slug])}usedSlugs[slug]=1;stmts.push(env.DB.prepare('INSERT INTO clients (id,name,phone,goal,age,height,startWeight,plan,token,created,slug) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,phone=excluded.phone,goal=excluded.goal,age=excluded.age,height=excluded.height,startWeight=excluded.startWeight,plan=excluded.plan,token=excluded.token,slug=excluded.slug').bind(s(c.id,60),s(c.name,120),s(c.phone,40),s(c.goal,300),s(c.age,10),s(c.height,10),s(c.startWeight,10),s(c.plan,8000),c.token||tokenOf[c.id]||newToken(),new Date().toISOString(),slug));
      for(const w of(c.workouts||[])){if(!w.id||!w.date)continue;stmts.push(env.DB.prepare('INSERT INTO workouts (id,client_id,date,type,notes,source,cardio,speed,incline,duration,strength,stretch,posture) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET date=excluded.date,type=excluded.type,notes=excluded.notes,cardio=excluded.cardio,speed=excluded.speed,incline=excluded.incline,duration=excluded.duration,strength=excluded.strength,stretch=excluded.stretch,posture=excluded.posture').bind(s(w.id,60),s(c.id,60),s(w.date,10),s(w.type,60),s(w.notes,1000),s(w.source,20)||'coach',s(w.cardio,20),num(w.speed),num(w.incline),num(w.duration),s(w.strength,40),s(w.stretch,20),s(w.posture,20)))}
      for(const m of(c.measures||[])){if(!m.id||!m.date)continue;stmts.push(env.DB.prepare('INSERT INTO measures (id,client_id,date,weight,bodyfat,waist,chest,hips,arm,thigh,source) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET date=excluded.date,weight=excluded.weight,bodyfat=excluded.bodyfat,waist=excluded.waist,chest=excluded.chest,hips=excluded.hips,arm=excluded.arm,thigh=excluded.thigh').bind(s(m.id,60),s(c.id,60),s(m.date,10),num(m.weight),num(m.bodyfat),num(m.waist),num(m.chest),num(m.hips),num(m.arm),num(m.thigh),s(m.source,20)||'coach'))}
     }
