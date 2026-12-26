@@ -1,12 +1,10 @@
 {
   "rewrites": [
-    { "source": "/report/:slug", "destination": "https://zeev-clients-api.zeev182.workers.dev/report/:slug" },     { "source": "/report/:slug/manifest.webmanifest", "destination": "https://zeev-clients-api.zeev182.workers.dev/report/:slug/manifest.webmanifest" },
+    { "source": "/icon-192.png", "destination": "/api/icon?size=192" },
+    { "source": "/icon-512.png", "destination": "/api/icon?size=512" },
+    { "source": "/icon-maskable-512.png", "destination": "/api/icon?size=512" },
+    { "source": "/report/:slug/manifest.webmanifest", "destination": "/api/report-manifest?slug=:slug" },
+    { "source": "/report/:slug", "destination": "https://zeev-clients-api.zeev182.workers.dev/report/:slug" },
     { "source": "/api/:path*", "destination": "https://zeev-clients-api.zeev182.workers.dev/api/:path*" }
   ]
 }
-
-
-
-
-
-
