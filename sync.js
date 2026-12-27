@@ -120,16 +120,16 @@
     document.body.appendChild(b);
   }
   function loadFromServer() {
-    return api('/api/coach/clients').then(function (d) {
+    return api('/api/coach/clients').then(function (d) { document.documentElement.classList.add('coach-authed'); var g = document.getElementById('coachLogin'); if (g) g.remove();
       refreshBtn();
       if (!d.clients.length && clients.length) { snapshot = []; sync(); }
       else { applyServer(d.clients); if (clients.some(function (c) { return !c.slug; })) sync(); }
     });
   }
-  function loginOverlay() {
+  function loginOverlay() { document.documentElement.classList.remove('coach-authed');
     var o = document.createElement('div');
     o.id = 'coachLogin';
-    o.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,.92);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px';
+    o.style.cssText = 'position:fixed;inset:0;background:#020617;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px';
     o.innerHTML = '<div class="card" style="max-width:380px;width:100%"><h2>🔒 כניסת מאמן</h2>' +
       '<p class="muted">הנתונים נשמרים בשרת ומוגנים בסיסמה שלך בלבד.</p>' +
       '<label>סיסמת מאמן</label><input type="password" id="coachPwInput" autocomplete="current-password">' +
@@ -142,7 +142,7 @@
         .then(function (r) { if (!r.ok) throw new Error('סיסמה שגויה'); return r.json(); })
         .then(function () {
           sessionStorage.setItem('coachPw', v);
-          o.remove();
+          document.getElementById('coachPwErr').textContent = 'טוען…';
           return loadFromServer();
         })
         .catch(function (e) { document.getElementById('coachPwErr').textContent = e.message; });
