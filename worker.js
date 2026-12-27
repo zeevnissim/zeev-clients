@@ -62,7 +62,7 @@ async function meData(db, c) {
   };
 }
 const TRAINEE_PAGE = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>הדיווח שלי</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>הדיווח שלי | ZEEV NISSIM personal trainer</title><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261227"><link rel="shortcut icon" href="/favicon.ico?v=20261227"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261227">
 <style>body{font-family:Arial,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:16px}
 .wrap{max-width:640px;margin:0 auto}.card{background:#1e293b;border-radius:16px;padding:18px;margin:14px 0}
 h1{font-size:26px}h2{font-size:19px;color:#38bdf8}label{display:block;margin:10px 0 4px;font-size:14px}
