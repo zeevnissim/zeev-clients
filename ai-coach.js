@@ -40,7 +40,7 @@
   planText.placeholder = 'דוגמה:\nסקוואט 4x8\nלחיצת חזה 3x10\nחתירה 3x12\nריצה 20 דקות\nפלאנק 3x45 שניות';
   var planBtn = el('button', btnCss, '✨ הפק אינפוגרפיקה');
   var planOut = el('div', 'margin-top:10px');
-  planCard.append(planName, planTitle, planText, planBtn, planOut);
+  var planClear = el('button', btnCss + ';background:#475569', '🧹 נקה'); planClear.onclick = function () { clearAll(); }; planCard.append(planName, planTitle, planText, planBtn, planClear, planOut);
   // ---- 2) Posture analysis ----
   var postCard = el('div', cardCss);
   postCard.innerHTML = '<h2 style="margin-top:0">🧍 יציבה — ניתוח תנועתי ואיזון (רק למאמן)</h2>' +
@@ -54,17 +54,17 @@
   });
   var postBtn = el('button', btnCss, '🔍 נתח יציבה והפק אינפוגרפיקה');
   var postOut = el('div', 'margin-top:10px');
-  postCard.append(postName, checks, postBtn, postOut);
+  var postClear = el('button', btnCss + ';background:#475569', '🧹 נקה'); postClear.onclick = function () { clearAll(); }; postCard.append(postName, checks, postBtn, postClear, postOut);
   wrap.append(planCard, postCard);
   var home = document.getElementById('home') || document.querySelector('main');
-  if (home) home.appendChild(wrap);
+  var mainEl = document.querySelector('main'); if (mainEl) mainEl.appendChild(wrap); var aiOpen = false; var aiTab = null; function clearAll() { planName.value = ''; planTitle.value = ''; planText.value = ''; postName.value = ''; planOut.innerHTML = ''; postOut.innerHTML = ''; document.querySelectorAll('.postureCheck').forEach(function (c) { c.checked = false; }); } function ensureAiTab() { if (aiTab && document.body.contains(aiTab)) return; var navBtns = Array.prototype.slice.call(document.querySelectorAll('button')).filter(function (b) { return /רשימת מתאמנים|דוחות ביצוע|מדדים/.test(b.textContent); }); if (!navBtns.length) return; aiTab = el('button', '', '🤖 AI'); aiTab.id = 'aiTabBtn'; aiTab.className = navBtns[0].className; aiTab.style.cssText = navBtns[0].style.cssText; aiTab.onclick = function () { aiOpen = true; var h = document.getElementById('home'); if (h) h.style.display = 'none'; var d = document.getElementById('detail'); if (d) d.style.display = 'none'; wrap.style.display = ''; window.scrollTo(0, 0); }; navBtns[navBtns.length - 1].after(aiTab); navBtns.forEach(function (b) { b.addEventListener('click', function () { aiOpen = false; wrap.style.display = 'none'; var h = document.getElementById('home'); if (h) h.style.display = ''; }); }); }
   // Show only after coach login: hide while the login overlay is visible.
   setInterval(function () {
     var locked = false;
     document.querySelectorAll('div,h2').forEach(function (n) {
       if (n.textContent && n.textContent.indexOf('כניסת מאמן') >= 0 && n.offsetParent !== null) locked = true;
     });
-    wrap.style.display = locked ? 'none' : '';
+    ensureAiTab(); if (aiTab) aiTab.style.display = locked ? 'none' : ''; wrap.style.display = (!locked && aiOpen) ? '' : 'none';
   }, 600);
   // ---- Infographic renderer (canvas PNG with logo) ----
   function drawInfographic(title, subtitle, blocks, footer) {
