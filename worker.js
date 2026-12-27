@@ -70,7 +70,7 @@ input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px soli
 button{width:100%;padding:13px;border:0;border-radius:12px;background:#0284c7;color:#fff;font-size:16px;font-weight:bold;margin-top:14px;cursor:pointer}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row{border-top:1px solid #334155;padding:9px 0;font-size:15px}
 .big{font-size:30px;font-weight:bold;color:#4ade80}.muted{color:#94a3b8;font-size:14px}pre{white-space:pre-wrap;font-family:inherit}</style></head>
-<body><div class="wrap"><h1 id="hello">שלום 👋</h1><div id="app">טוען…</div></div>
+<body><div class="wrap"><img src="https://zeev-sport.vercel.app/logo-red.jpg?v=20261227" alt="ZEEV NISSIM personal trainer" style="width:100%;max-width:320px;display:block;margin:0 auto 8px;border-radius:12px;background:#fff"><h1 id="hello">שלום 👋</h1><div id="app">טוען…</div></div>
 <script>
 var token=location.pathname.split('/').filter(Boolean).pop();
 function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
