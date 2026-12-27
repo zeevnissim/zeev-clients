@@ -130,7 +130,7 @@
     var o = document.createElement('div');
     o.id = 'coachLogin';
     o.style.cssText = 'position:fixed;inset:0;background:#020617;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px';
-    o.innerHTML = '<div class="card" style="max-width:380px;width:100%"><h2>🔒 כניסת מאמן</h2>' +
+    o.innerHTML = '<div class="card" style="max-width:380px;width:100%"><h2><img src="https://zeev-sport.vercel.app/logo-red.jpg?v=20261227" alt="ZEEV NISSIM personal trainer" style="width:100%;max-width:300px;display:block;margin:0 auto 10px;border-radius:12px;background:#fff">🔒 כניסת מאמן</h2>' +
       '<p class="muted">הנתונים נשמרים בשרת ומוגנים בסיסמה שלך בלבד.</p>' +
       '<label>סיסמת מאמן</label><input type="password" id="coachPwInput" autocomplete="current-password">' +
       '<p><button class="green" id="coachPwBtn" style="width:100%">כניסה</button></p>' +
