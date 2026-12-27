@@ -127,7 +127,7 @@ function exportData(){var a=document.createElement('a');a.href=URL.createObjectU
 function importData(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(Array.isArray(d)){clients=d;save();render();alert('הגיבוי יובא ✓')}else alert('קובץ לא תקין')}catch(e){alert('קובץ לא תקין')}};r.readAsText(f)}
 render();
 </script>
-</body>
+<script src="/ai-coach.js"></script></body>
 
  
 </html><script src="sync.js"></script><script src="tabs.js"></script><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script><script src="install.js" defer></script>
