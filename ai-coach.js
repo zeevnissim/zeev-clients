@@ -99,7 +99,7 @@
       var img = new Image();
       img.onload = function () { x.save(); roundRect(x, pad, 48, 160, 160, 24); x.clip(); x.drawImage(img, pad, 48, 160, 160); x.restore(); finish(); };
       img.onerror = finish;
-      img.src = '/apple-touch-icon.png';
+      img.src = '/apple-touch-icon.png?v=20261227';
     });
   }
   function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
