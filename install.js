@@ -19,17 +19,17 @@
   var touch = document.querySelector('link[rel="apple-touch-icon"]') || document.createElement('link');
   touch.rel = 'apple-touch-icon';
   touch.setAttribute('sizes', '180x180');
-  touch.href = '/apple-touch-icon.png';
+  touch.href = '/apple-touch-icon.png?v=20261227';
   document.head.appendChild(touch);
   if (isReport) {
     var link = document.querySelector('link[rel="manifest"]') || document.createElement('link');
     link.rel = 'manifest';
-    link.href = location.pathname.replace(/\/$/, '') + '/manifest.webmanifest';
+    link.href = location.pathname.replace(/\/$/, '') + '/manifest.webmanifest?v=20261227';
     document.head.appendChild(link);
   }
   if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) return;
   if ('serviceWorker' in navigator && location.hostname.indexOf('vercel.app') >= 0) {
-    navigator.serviceWorker.register('/sw.js').catch(function () {});
+    navigator.serviceWorker.register('/sw.js?v=20261227').catch(function () {});
   }
   var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
