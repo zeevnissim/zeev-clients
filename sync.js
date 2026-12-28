@@ -1,7 +1,7 @@
 // Coach site <-> Cloudflare API sync. Coach password is entered by the coach
 // and kept only in sessionStorage; it is never in this public code.
 (function () {
-  var API = 'https://zeev-clients-api.zeev182.workers.dev';
+  var API = '';
   var snapshot = null; // last server state (for deletion detection)
   var syncing = false, pending = false;
   function pw() { return sessionStorage.getItem('coachPw') || ''; }
