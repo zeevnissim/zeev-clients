@@ -46,7 +46,7 @@
       '<label style="display:inline-block;background:#b91c1c;color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer">' +
       'העלה / החלף קובץ תוכנית<input id="plan-file-input" type="file" accept="image/*,.pdf,.doc,.docx,.txt" style="display:none"></label> ' +
       '<button id="plan-file-delete" type="button" style="display:none;background:#fff;color:#b91c1c;border:1px solid #b91c1c;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer">מחק קובץ</button>' +
-      '<div style="font-size:12px;color:#64748b;margin-top:8px">תמונה, PDF או Word עד כ-8MB. הקובץ יוצג רק למתאמן הזה בדף הדיווח שלו.</div>';
+      '<div style="font-size:12px;color:#64748b;margin-top:8px">תמונה, PDF או Word עד כ-8MB. הקובץ יוצג גם אצל המאמן וגם למתאמן הזה בדף הדיווח שלו.</div>';
     var anchor = document.getElementById('plan-link-box');
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling);
     else detail.appendChild(box);
