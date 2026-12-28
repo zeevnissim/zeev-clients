@@ -100,7 +100,8 @@ function renderDetail(){
  drawChart(c);
 }
 function saveDetails(){var c=cur();c.phone=document.getElementById('dPhone').value;c.goal=document.getElementById('dGoal').value;c.level=document.getElementById('dLevel').value;c.target=+document.getElementById('dTarget').value||3;c.renewal=document.getElementById('dRenewal').value;save();renderDetail();alert('נשמר ✓')}
-function savePlan(){cur().plan=document.getElementById('plan').value;save();alert('התוכנית נשמרה ✓')}
+function savePlan(){cur().plan=document.getElementById('plan').value;save();var items=cur().plan.split(/
++/).map(function(l){return l.trim()}).filter(Boolean).map(function(l){var m=l.match(/(\d+)\s*[x×]\s*(\d+)/);return{exercise:l.replace(/\d+\s*[x×]\s*\d+/,'').trim()||l,muscle:'',type:'',sets:m?+m[1]:'',reps:m?+m[2]:''}});var st=document.createElement('p');document.getElementById('plan').after(st);if(items.length&&window.generatePoster)generatePoster(items,st);alert('התוכנית נשמרה ✓')}
 function delWorkout(id){var c=cur();c.workouts=c.workouts.filter(function(w){return w.id!==id});save();renderDetail()}
 function delMeasure(id){var c=cur();c.measures=c.measures.filter(function(m){return m.id!==id});save();renderDetail()}
 function delClient(){if(!confirm('למחוק את המתאמן וכל הנתונים שלו?'))return;clients=clients.filter(function(c){return c.id!==currentId});save();back()}
