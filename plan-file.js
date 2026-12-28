@@ -35,7 +35,7 @@
     var detail = document.getElementById('detail');
     if (!c || !detail || !pw()) return;
     var old = document.getElementById('plan-file-box');
-    if (old && old.dataset.client === String(c.id)) return;
+    if (old && old.dataset.client === String(c.id) && old.querySelector('img,iframe')) return;
     if (old) old.remove();
     var box = document.createElement('div');
     box.id = 'plan-file-box'; box.dataset.client = String(c.id);
