@@ -71,7 +71,7 @@ function render(){
 }
 document.getElementById('search').addEventListener('input',render);
 document.getElementById('addForm').addEventListener('submit',function(e){e.preventDefault();var f=new FormData(e.target);clients.push({id:Date.now()+'',name:f.get('name'),phone:f.get('phone'),goal:f.get('goal'),level:f.get('level'),target:+f.get('target')||3,renewal:f.get('renewal'),plan:'',workouts:[],measures:[]});save();e.target.reset();e.target.target.value=3;render()});
-function cur(){return clients.find(function(c){return c.id===currentId})}
+function cur(){return clients.find(function(c){return String(c.id)===String(currentId)})}
 function openClient(id){currentId=id;document.getElementById('home').classList.add('hidden');document.getElementById('detail').classList.remove('hidden');renderDetail();window.scrollTo(0,0)}
 function back(){currentId=null;document.getElementById('detail').classList.add('hidden');document.getElementById('home').classList.remove('hidden');render()}
 function renderDetail(){
