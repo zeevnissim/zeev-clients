@@ -1,69 +1,73 @@
-// Coach-only gym program builder: muscles -> machine exercises -> sets/reps/weight.
-// Saved per client on the server; the trainee sees the infographic + done/not-done list.
+// Coach-only gym builder: muscles tabs -> compact exercise list (machines, dumbbells, Olympic bar).
+// Only exercises the coach picks are saved and shown to that client.
 (function () {
   var API = 'https://zeev-clients-api.zeev182.workers.dev';
+  var M = 'מכונה', D = 'משקולות יד', B = 'מוט אולימפי', C = 'כבל';
   var CATALOG = [
-    ['חזה', '#e11d48', ['לחיצת חזה במכונה', 'פרפר במכונה (Pec Deck)', 'לחיצת חזה בשיפוע במכונה', 'מקבילים בסיוע']],
-    ['גב', '#2563eb', ['פולי עליון', 'חתירה בישיבה בכבל', 'חתירה במכונה', 'פולאובר בכבל']],
-    ['רגליים', '#059669', ['לחיצת רגליים', 'פשיטת ברכיים', 'כפיפת ברכיים בישיבה', 'הרחקת ירכיים', 'קירוב ירכיים', 'עליות תאומים במכונה']],
-    ['כתפיים', '#d97706', ['לחיצת כתפיים במכונה', 'הרחקה לצדדים במכונה', 'הרחקה לאחור במכונה', 'משיכת חבל לפנים']],
-    ['יד קדמית', '#7c3aed', ['כפיפת מרפקים במכונה', 'כפיפות מרפקים בכבל', 'כפיפות בפטישים']],
-    ['יד אחורית', '#db2777', ['פשיטת מרפקים בכבל', 'פשיטה מעל הראש בכבל', 'מקבילים במכונה']],
-    ['בטן', '#0891b2', ['כפיפות בטן במכונה', 'רוטציה במכונה', 'הרמת ברכיים בכיסא', 'פלאנק']]
+    ['חזה', '#e11d48', [['לחיצת חזה במכונה', M], ['פרפר במכונה (Pec Deck)', M], ['לחיצת חזה בשיפוע במכונה', M], ['מקבילים בסיוע', M], ['לחיצת חזה במשקולות יד', D], ['לחיצת חזה בשיפוע במשקולות יד', D], ['פרפר במשקולות יד', D], ['לחיצת חזה במוט אולימפי', B], ['לחיצת חזה בשיפוע במוט אולימפי', B]]],
+    ['גב', '#2563eb', [['פולי עליון', C], ['חתירה בישיבה בכבל', C], ['חתירה במכונה', M], ['פולאובר בכבל', C], ['חתירה במשקולת יד', D], ['חתירה בשכיבה במשקולות יד', D], ['דדליפט במוט אולימפי', B], ['חתירה במוט אולימפי', B], ['מתח בסיוע', M]]],
+    ['רגליים', '#059669', [['לחיצת רגליים', M], ['פשיטת ברכיים', M], ['כפיפת ברכיים בישיבה', M], ['הרחקת ירכיים', M], ['קירוב ירכיים', M], ['עליות תאומים במכונה', M], ['סקוואט גביע במשקולת יד', D], ['לאנג׳ים במשקולות יד', D], ['דדליפט רומני במשקולות יד', D], ['סקוואט במוט אולימפי', B], ['דדליפט רומני במוט אולימפי', B], ['היפ טראסט במוט אולימפי', B]]],
+    ['כתפיים', '#d97706', [['לחיצת כתפיים במכונה', M], ['הרחקה לצדדים במכונה', M], ['הרחקה לאחור במכונה', M], ['משיכת חבל לפנים', C], ['לחיצת כתפיים במשקולות יד', D], ['הרחקה לצדדים במשקולות יד', D], ['הרחקה לאחור במשקולות יד', D], ['לחיצת כתפיים במוט אולימפי', B], ['חתירה זקופה במוט אולימפי', B]]],
+    ['יד קדמית', '#7c3aed', [['כפיפת מרפקים במכונה', M], ['כפיפות מרפקים בכבל', C], ['כפיפות מרפקים במשקולות יד', D], ['כפיפות בפטישים', D], ['כפיפות מרוכזות במשקולת יד', D], ['כפיפת מרפקים במוט אולימפי', B], ['כפיפת מרפקים במוט EZ', B]]],
+    ['יד אחורית', '#db2777', [['פשיטת מרפקים בכבל', C], ['פשיטה מעל הראש בכבל', C], ['מקבילים במכונה', M], ['פשיטת מרפקים במשקולת יד מעל הראש', D], ['קיקבק במשקולת יד', D], ['לחיצת חזה צרה במוט אולימפי', B], ['פשיטת מרפקים בשכיבה במוט אולימפי', B]]],
+    ['בטן', '#0891b2', [['כפיפות בטן במכונה', M], ['רוטציה במכונה', M], ['הרמת ברכיים בכיסא', M], ['פלאנק', 'גוף'], ['כפיפות בטן עם משקולת יד', D], ['רוטציה רוסית עם משקולת יד', D], ['כפיפות צד במשקולת יד', D]]]
   ];
   function pw() { return sessionStorage.getItem('coachPw') || ''; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function machineImg(name, color) {
-    var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='160' height='110'><rect width='160' height='110' rx='12' fill='#0f172a'/>" +
-      "<rect x='18' y='18' width='10' height='74' rx='4' fill='" + color + "'/><rect x='132' y='18' width='10' height='74' rx='4' fill='" + color + "'/>" +
-      "<rect x='18' y='14' width='124' height='8' rx='4' fill='#e2e8f0'/><rect x='58' y='62' width='44' height='10' rx='5' fill='#e2e8f0'/>" +
-      "<rect x='74' y='72' width='12' height='22' fill='#94a3b8'/><circle cx='80' cy='44' r='13' fill='none' stroke='" + color + "' stroke-width='6'/>" +
-      "<rect x='34' y='30' width='16' height='34' rx='3' fill='#334155'/><rect x='110' y='30' width='16' height='34' rx='3' fill='#334155'/>" +
-      "<text x='80' y='106' font-size='10' fill='#fff' text-anchor='middle' font-family='Arial'>GYM</text></svg>";
-    return '<img alt="' + esc(name) + '" style="width:100%;height:86px;object-fit:cover;border-radius:10px" src="data:image/svg+xml;utf8,' + encodeURIComponent(svg) + '">';
+  function icon(type, color) {
+    var inner = '';
+    if (type === D) inner = "<rect x='8' y='20' width='8' height='24' rx='2' fill='" + color + "'/><rect x='18' y='16' width='8' height='32' rx='2' fill='#e2e8f0'/><rect x='26' y='28' width='28' height='8' fill='#94a3b8'/><rect x='54' y='16' width='8' height='32' rx='2' fill='#e2e8f0'/><rect x='64' y='20' width='8' height='24' rx='2' fill='" + color + "'/>";
+    else if (type === B) inner = "<rect x='4' y='30' width='72' height='5' fill='#e2e8f0'/><rect x='12' y='12' width='9' height='42' rx='2' fill='" + color + "'/><rect x='23' y='18' width='7' height='30' rx='2' fill='#334155'/><rect x='59' y='12' width='9' height='42' rx='2' fill='" + color + "'/><rect x='50' y='18' width='7' height='30' rx='2' fill='#334155'/>";
+    else inner = "<rect x='10' y='10' width='7' height='46' rx='3' fill='" + color + "'/><rect x='63' y='10' width='7' height='46' rx='3' fill='" + color + "'/><rect x='10' y='8' width='60' height='6' rx='3' fill='#e2e8f0'/><rect x='28' y='40' width='24' height='7' rx='3' fill='#e2e8f0'/><circle cx='40' cy='27' r='8' fill='none' stroke='" + color + "' stroke-width='5'/>";
+    var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='80' height='64'><rect width='80' height='64' rx='9' fill='#0f172a'/>" + inner + '</svg>';
+    return '<img alt="" style="width:56px;height:45px;border-radius:8px;flex:none" src="data:image/svg+xml;utf8,' + encodeURIComponent(svg) + '">';
   }
-  var panel, clientSel, body, status;
+  var panel, clientSel, body, status, active = 0, state = {};
   function currentClient() { return (window.clients || []).find(function (c) { return String(c.id) === String(clientSel.value); }); }
-  function renderCatalog(saved) {
-    var map = {};
-    (saved || []).forEach(function (it) { map[it.muscle + '|' + it.exercise] = it; });
-    body.innerHTML = CATALOG.map(function (g) {
-      var cards = g[2].map(function (ex) {
-        var it = map[g[0] + '|' + ex] || {};
-        return '<div class="card" style="padding:10px">' + machineImg(ex, g[1]) +
-          '<label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" class="gym-pick" data-muscle="' + esc(g[0]) + '" data-ex="' + esc(ex) + '"' + (it.exercise ? ' checked' : '') + '> <b>' + esc(ex) + '</b></label>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px">' +
-          '<label>סטים<input type="number" min="1" class="gym-sets" value="' + esc(it.sets || 3) + '"></label>' +
-          '<label>חזרות<input type="number" min="1" class="gym-reps" value="' + esc(it.reps || 12) + '"></label>' +
-          '<label>משקל ק״ג<input type="number" min="0" step="0.5" class="gym-weight" value="' + esc(it.weight || '') + '"></label></div></div>';
-      }).join('');
-      return '<h3 style="color:' + g[1] + ';margin:18px 0 8px">' + esc(g[0]) + '</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px">' + cards + '</div>';
+  function syncState() {
+    body.querySelectorAll('.gym-row').forEach(function (row) {
+      var cb = row.querySelector('.gym-pick');
+      state[cb.dataset.muscle + '|' + cb.dataset.ex] = { muscle: cb.dataset.muscle, exercise: cb.dataset.ex, checked: cb.checked,
+        sets: Number(row.querySelector('.gym-sets').value) || 3, reps: Number(row.querySelector('.gym-reps').value) || 12,
+        weight: row.querySelector('.gym-weight').value === '' ? null : Number(row.querySelector('.gym-weight').value) };
+    });
+  }
+  function render() {
+    var counts = CATALOG.map(function (g) { return Object.keys(state).filter(function (k) { return state[k].checked && state[k].muscle === g[0]; }).length; });
+    var tabs = CATALOG.map(function (g, i) {
+      return '<button type="button" class="gym-mtab" data-i="' + i + '" style="padding:6px 10px;border-radius:999px;' + (i === active ? 'background:' + g[1] + ';color:#fff;' : '') + '">' + esc(g[0]) + (counts[i] ? ' (' + counts[i] + ')' : '') + '</button>';
     }).join('');
+    var g = CATALOG[active];
+    var rows = g[2].map(function (ex) {
+      var it = state[g[0] + '|' + ex[0]] || {};
+      return '<div class="gym-row" style="display:flex;align-items:center;gap:8px;padding:5px 6px;border-top:1px solid #e5e7eb">' + icon(ex[1], g[1]) +
+        '<label style="flex:1;min-width:150px;display:flex;gap:6px;align-items:center"><input type="checkbox" class="gym-pick" data-muscle="' + esc(g[0]) + '" data-ex="' + esc(ex[0]) + '"' + (it.checked ? ' checked' : '') + '> <span><b>' + esc(ex[0]) + '</b> <small class="muted">' + esc(ex[1]) + '</small></span></label>' +
+        '<label style="font-size:12px">סטים <input type="number" min="1" class="gym-sets" style="width:52px" value="' + esc(it.sets || 3) + '"></label>' +
+        '<label style="font-size:12px">חזרות <input type="number" min="1" class="gym-reps" style="width:56px" value="' + esc(it.reps || 12) + '"></label>' +
+        '<label style="font-size:12px">ק״ג <input type="number" min="0" step="0.5" class="gym-weight" style="width:62px" value="' + esc(it.weight == null ? '' : it.weight) + '"></label></div>';
+    }).join('');
+    body.innerHTML = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">' + tabs + '</div><div>' + rows + '</div>';
+    body.querySelectorAll('.gym-mtab').forEach(function (b) { b.onclick = function () { syncState(); active = Number(b.dataset.i); render(); }; });
+    body.querySelectorAll('.gym-pick').forEach(function (cb) { cb.onchange = function () { syncState(); render(); }; });
   }
   function load() {
-    var c = currentClient(); if (!c) { renderCatalog([]); return; }
+    var c = currentClient(); state = {};
+    if (!c) { render(); return; }
     status.textContent = 'טוען תוכנית של ' + c.name + '...';
     fetch(API + '/api/coach/clients/' + encodeURIComponent(c.id) + '/gym', { headers: { 'X-Coach': pw() } })
       .then(function (r) { return r.json(); })
-      .then(function (d) { renderCatalog(d.items || []); status.textContent = (d.items || []).length ? 'נטענה תוכנית קיימת ל' + c.name : 'אין עדיין תוכנית ל' + c.name + ' — בחר תרגילים ושמור'; })
-      .catch(function () { renderCatalog([]); status.textContent = 'שגיאת טעינה'; });
+      .then(function (d) { (d.items || []).forEach(function (it) { state[it.muscle + '|' + it.exercise] = Object.assign({ checked: true }, it); }); render(); status.textContent = (d.items || []).length ? 'נטענה תוכנית קיימת ל' + c.name : 'אין עדיין תוכנית ל' + c.name + ' — בחר תרגילים ושמור'; })
+      .catch(function () { render(); status.textContent = 'שגיאת טעינה'; });
   }
   function save() {
     var c = currentClient(); if (!c) { alert('בחר לקוח'); return; }
-    var items = [];
-    body.querySelectorAll('.gym-pick:checked').forEach(function (cb) {
-      var card = cb.closest('.card');
-      items.push({ muscle: cb.dataset.muscle, exercise: cb.dataset.ex,
-        sets: Number(card.querySelector('.gym-sets').value) || 3,
-        reps: Number(card.querySelector('.gym-reps').value) || 12,
-        weight: card.querySelector('.gym-weight').value === '' ? null : Number(card.querySelector('.gym-weight').value) });
-    });
+    syncState();
+    var items = Object.keys(state).filter(function (k) { return state[k].checked; }).map(function (k) { var it = state[k]; return { muscle: it.muscle, exercise: it.exercise, sets: it.sets, reps: it.reps, weight: it.weight }; });
     status.textContent = 'שומר...';
-    fetch(API + '/api/coach/clients/' + encodeURIComponent(c.id) + '/gym', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Coach': pw() }, body: JSON.stringify({ items: items })
-    }).then(function (r) { return r.json(); }).then(function (d) {
-      status.textContent = d.ok ? 'נשמר ל' + c.name + ': ' + items.length + ' תרגילים. האינפוגרפיקה ורשימת הביצוע מופיעות אצל הלקוח.' : 'שגיאת שמירה';
-    }).catch(function () { status.textContent = 'שגיאת שמירה'; });
+    fetch(API + '/api/coach/clients/' + encodeURIComponent(c.id) + '/gym', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Coach': pw() }, body: JSON.stringify({ items: items }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { status.textContent = d.ok ? 'נשמר ל' + c.name + ': ' + items.length + ' תרגילים נבחרים. רק הם מופיעים אצל הלקוח.' : 'שגיאת שמירה'; })
+      .catch(function () { status.textContent = 'שגיאת שמירה'; });
   }
   function build() {
     var tabs = document.getElementById('coachTabs');
@@ -74,11 +78,10 @@
     panel = document.createElement('section');
     panel.id = 'gymPanel'; panel.className = 'card'; panel.style.display = 'none';
     panel.innerHTML = '<h2>🏋️ חדר כושר — בניית תוכנית לפי שרירים</h2>' +
-      '<p class="muted">בחר לקוח, סמן תרגילים בכל שריר והגדר סטים, חזרות ומשקל. בשמירה התוכנית מופיעה אצל הלקוח כאינפוגרפיקה בריבוע התוכנית שלי, עם רשימת בוצע / לא בוצע.</p>' +
+      '<p class="muted">מכונות, משקולות יד ומוט אולימפי. בחר לקוח, עבור בין שרירים, סמן רק את התרגילים עבורו והגדר סטים, חזרות ומשקל.</p>' +
       '<label>לקוח <select id="gymClient"></select></label> <button type="button" id="gymSave">שמור תוכנית ללקוח</button>' +
       '<p id="gymStatus" class="muted"></p><div id="gymBody"></div>';
-    var main = document.querySelector('main') || document.body;
-    main.appendChild(panel);
+    (document.querySelector('main') || document.body).appendChild(panel);
     clientSel = panel.querySelector('#gymClient'); body = panel.querySelector('#gymBody'); status = panel.querySelector('#gymStatus');
     panel.querySelector('#gymSave').onclick = save;
     clientSel.onchange = load;
@@ -86,13 +89,10 @@
       var show = panel.style.display === 'none';
       panel.style.display = show ? 'block' : 'none';
       if (show) {
-        var list = (window.clients || []).slice().sort(function (a, b) {
-          return (b.category === 'חדר כושר') - (a.category === 'חדר כושר');
-        });
+        var list = (window.clients || []).slice().sort(function (a, b) { return (b.category === 'חדר כושר') - (a.category === 'חדר כושר'); });
         clientSel.innerHTML = list.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + (c.category ? ' · ' + esc(c.category) : '') + '</option>'; }).join('');
         if (window.curId) clientSel.value = window.curId;
-        load();
-        panel.scrollIntoView({ behavior: 'smooth' });
+        load(); panel.scrollIntoView({ behavior: 'smooth' });
       }
     };
   }
