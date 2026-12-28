@@ -40,7 +40,7 @@ const TRAINEE_SCRIPT = `<script>(function(){
     var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='פתח / הורד: '+m.name;
     a.style.cssText='display:inline-block;margin-top:10px;background:#b91c1c;color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;text-decoration:none';box.appendChild(a);
     box.id='planFileBox';var tries=0;function place(){var target=null;document.querySelectorAll('h1,h2,h3').forEach(function(h){if(!target&&(h.textContent||'').indexOf('התוכנית שלי')>-1)target=h.closest('.sec,.card')||h.parentElement;});
-    if(target){target.querySelectorAll('p,div,span').forEach(function(el){if((el.textContent||'').trim()==='המאמן עוד לא הזין תוכנית.')el.remove();});target.appendChild(box);return true;}return false;}
+    if(target){var walker=document.createTreeWalker(target,NodeFilter.SHOW_TEXT);var node;while(node=walker.nextNode()){if(node.nodeValue.indexOf('המאמן עוד לא הזין תוכנית')>-1)node.nodeValue='';}target.appendChild(box);return true;}return false;}
     if(!place()){var iv=setInterval(function(){if(place()||++tries>40)clearInterval(iv);},250);}
   }).catch(function(){});
 })();</` + `script>`;
