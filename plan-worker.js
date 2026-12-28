@@ -36,12 +36,12 @@ const TRAINEE_SCRIPT = `<script>(function(){
     var url='/api/me/plan-file?token='+encodeURIComponent(token);
     var box=document.createElement('div');box.style.cssText='margin-top:14px;text-align:center';
     var title=document.createElement('div');title.textContent='📎 תוכנית האימון שלי (קובץ)';title.style.cssText='font-weight:800;color:#b91c1c;margin-bottom:8px';box.appendChild(title);
-    if((m.mime||'').indexOf('image/')===0){var img=document.createElement('img');img.src=url;img.alt='תוכנית האימון שלי';img.style.cssText='max-width:100%;border-radius:12px;border:1px solid #e5e7eb';box.appendChild(img);}
+    if((m.mime||'').indexOf('image/')===0){var img=document.createElement('img');img.src=url;img.alt='תוכנית האימון שלי';img.style.cssText='max-width:100%;border-radius:12px;border:1px solid #e5e7eb';box.appendChild(img);}else if((m.mime||'').indexOf('pdf')>-1){var fr=document.createElement('iframe');fr.src=url;fr.title='תוכנית האימון שלי';fr.style.cssText='width:100%;height:520px;border:1px solid #e5e7eb;border-radius:12px;background:#fff';box.appendChild(fr);}
     var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='פתח / הורד: '+m.name;
     a.style.cssText='display:inline-block;margin-top:10px;background:#b91c1c;color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;text-decoration:none';box.appendChild(a);
-    var cards=document.querySelectorAll('.card');var target=null;
-    cards.forEach(function(c){if(!target&&(c.textContent||'').indexOf('התוכנית שלי')>-1)target=c;});
-    (target||document.querySelector('.wrap')||document.body).appendChild(box);
+    box.id='planFileBox';var tries=0;function place(){var target=null;document.querySelectorAll('h1,h2,h3').forEach(function(h){if(!target&&(h.textContent||'').indexOf('התוכנית שלי')>-1)target=h.closest('.sec,.card')||h.parentElement;});
+    if(target){target.querySelectorAll('p,div,span').forEach(function(el){if((el.textContent||'').trim()==='המאמן עוד לא הזין תוכנית.')el.remove();});target.appendChild(box);return true;}return false;}
+    if(!place()){var iv=setInterval(function(){if(place()||++tries>40)clearInterval(iv);},250);}
   }).catch(function(){});
 })();</` + `script>`;
 
