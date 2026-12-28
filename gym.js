@@ -69,7 +69,7 @@
       .then(function (d) { status.textContent = d.ok ? 'נשמר ל' + c.name + ': ' + items.length + ' תרגילים נבחרים. רק הם מופיעים אצל הלקוח.' : 'שגיאת שמירה'; })
       .catch(function () { status.textContent = 'שגיאת שמירה'; });
   }
-  function build() {
+  function renderPickList() { var box = panel && panel.querySelector('#gymPickList'); if (!box) return; var gymClients = (window.clients || []).filter(function (c) { return c.category === 'חדר כושר'; }); box.innerHTML = '<h3>לקוחות חדר כושר — בחר לקוח לבניית תוכנית</h3>' + (gymClients.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">' + gymClients.map(function (c) { return '<button type="button" class="gym-client-pick" data-id="' + esc(c.id) + '">👤 ' + esc(c.name) + '</button>'; }).join('') + '</div>' : '<p class="muted">אין עדיין לקוחות שהוגדרו חדר כושר. סמן קטגוריה חדר כושר ללקוח ברשימת המתאמנים.</p>'); box.querySelectorAll('.gym-client-pick').forEach(function (b) { b.onclick = function () { clientSel.value = b.dataset.id; load(); status.textContent = 'בונה תוכנית ל' + b.textContent.replace('👤 ', '') + ' — בחר תרגילים לפי שרירים ושמור'; body.scrollIntoView({ behavior: 'smooth' }); }; }); } function openGymBuilder() { build(); var btn = document.getElementById('gymTabBtn'); if (btn && panel && panel.style.display === 'none') btn.click(); renderPickList(); if (panel) panel.scrollIntoView({ behavior: 'smooth' }); } function injectBuildBtn() { document.querySelectorAll('button').forEach(function (b) { var t = (b.textContent || '').trim(); if ((t.indexOf('שמירת תוכנית') > -1 || t.indexOf('שמירת התוכנית') > -1) && !b.dataset.gymBuild) { b.dataset.gymBuild = '1'; var nb = document.createElement('button'); nb.type = 'button'; nb.id = 'gymBuildBtn'; nb.textContent = '🏋️ בניית תוכנית'; nb.style.cssText = 'background:#dc2626;color:#fff;font-weight:800;margin-inline-start:8px'; nb.onclick = openGymBuilder; b.after(nb); } }); } function build() {
     var tabs = document.getElementById('coachTabs');
     if (!tabs || document.getElementById('gymTabBtn')) return;
     var btn = document.createElement('button');
@@ -79,7 +79,7 @@
     panel.id = 'gymPanel'; panel.className = 'card'; panel.style.display = 'none';
     panel.innerHTML = '<h2>🏋️ חדר כושר — בניית תוכנית לפי שרירים</h2>' +
       '<p class="muted">מכונות, משקולות יד, מוט אולימפי ומשקל גוף. בחר לקוח, עבור בין שרירים, סמן רק את התרגילים עבורו והגדר סטים, חזרות ומשקל.</p>' +
-      '<label>לקוח <select id="gymClient"></select></label> <button type="button" id="gymSave">שמור תוכנית ללקוח</button>' +
+      '<div id="gymPickList"></div><label>לקוח <select id="gymClient"></select></label> <button type="button" id="gymSave">שמור תוכנית ללקוח</button>' +
       '<p id="gymStatus" class="muted"></p><div id="gymBody"></div>';
     tabs.after(panel);
     clientSel = panel.querySelector('#gymClient'); body = panel.querySelector('#gymBody'); status = panel.querySelector('#gymStatus');
@@ -92,10 +92,10 @@
         var list = (window.clients || []).slice().sort(function (a, b) { return (b.category === 'חדר כושר') - (a.category === 'חדר כושר'); });
         clientSel.innerHTML = list.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + (c.category ? ' · ' + esc(c.category) : '') + '</option>'; }).join('');
         if (window.curId) clientSel.value = window.curId;
-        load(); panel.scrollIntoView({ behavior: 'smooth' });
+        renderPickList(); load(); panel.scrollIntoView({ behavior: 'smooth' });
       }
     };
   }
-  setInterval(build, 1000);
+  setInterval(function () { build(); injectBuildBtn(); }, 1000);
   build();
 })();
