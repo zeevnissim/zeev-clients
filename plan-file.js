@@ -1,9 +1,9 @@
 /* Coach UI: plan file/image per trainee. Level stays coach-only (not sent to trainee page). */
 (function () {
-  function pw() { return sessionStorage.getItem('coachPw') || ''; }
+  function pw() { return sessionStorage.getItem('coachPw') || localStorage.getItem('coachPw') || window.coachPw || ''; }
   function curClient() {
     try { if (typeof window.cur === 'function') return window.cur(); } catch (e) {}
-    try { return (window.clients || []).find(function (c) { return c.id === window.currentId; }); } catch (e) { return null; }
+    try { return (window.clients || []).find(function (c) { return String(c.id) === String(window.currentId); }); } catch (e) { return null; }
   }
   function api(id, suffix) { return '/api/coach/clients/' + encodeURIComponent(id) + '/plan-file' + (suffix || ''); }
   function headers(json) { var h = { 'X-Coach': pw() }; if (json) h['Content-Type'] = 'application/json'; return h; }
@@ -35,10 +35,10 @@
     var detail = document.getElementById('detail');
     if (!c || !detail || !pw()) return;
     var old = document.getElementById('plan-file-box');
-    if (old && old.dataset.client === String(c.id)) return;
+    if (old && old.dataset.client === String(c.id)) { if (old.querySelector('img,iframe')) return; if (old.dataset.state === 'ok') return; if (Date.now() - (+old.dataset.tried || 0) < 6000) return; }
     if (old) old.remove();
     var box = document.createElement('div');
-    box.id = 'plan-file-box'; box.dataset.client = String(c.id);
+    box.id = 'plan-file-box'; box.dataset.client = String(c.id); box.dataset.tried = Date.now();
     box.style.cssText = 'background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:14px;margin:14px 0;text-align:right';
     box.innerHTML = '<div style="font-weight:800;color:#9a3412;margin-bottom:6px">📎 תוכנית אימון כקובץ / תמונה</div>' +
       '<div id="plan-file-status" style="font-size:14px;color:#475569;margin-bottom:10px">בודק קובץ קיים...</div>' +
@@ -55,7 +55,7 @@
     var preview = box.querySelector('#plan-file-preview');
     var del = box.querySelector('#plan-file-delete');
     function refresh() {
-      fetch(api(c.id, '/meta'), { headers: headers(false) }).then(function (r) { return r.json(); }).then(function (m) {
+      fetch(api(c.id, '/meta'), { headers: headers(false) }).then(function (r) { box.dataset.state = r.ok ? 'ok' : 'err'; return r.json(); }).then(function (m) {
         preview.innerHTML = '';
         if (!m || !m.name) { status.textContent = 'אין עדיין קובץ תוכנית למתאמן זה.'; del.style.display = 'none'; return; }
         status.textContent = 'קובץ נוכחי: ' + m.name;
