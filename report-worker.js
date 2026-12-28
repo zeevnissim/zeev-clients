@@ -11,16 +11,16 @@ async function init(db){
   db.prepare("CREATE TABLE IF NOT EXISTS clients (id TEXT PRIMARY KEY,name TEXT,phone TEXT,goal TEXT,age TEXT,height TEXT,startWeight TEXT,plan TEXT,token TEXT UNIQUE,created TEXT)"),
   db.prepare("CREATE TABLE IF NOT EXISTS workouts (id TEXT PRIMARY KEY,client_id TEXT,date TEXT,type TEXT,notes TEXT,source TEXT,cardio TEXT,speed REAL,incline REAL,duration REAL,strength TEXT,stretch TEXT,posture TEXT)"),
   db.prepare("CREATE TABLE IF NOT EXISTS measures (id TEXT PRIMARY KEY,client_id TEXT,date TEXT,weight REAL,bodyfat REAL,waist REAL,chest REAL,hips REAL,arm REAL,thigh REAL,source TEXT)")]);
- try{await db.prepare('ALTER TABLE clients ADD COLUMN slug TEXT').run()}catch(e){} for(const c of [['cardio','TEXT'],['speed','REAL'],['incline','REAL'],['duration','REAL'],['strength','TEXT'],['stretch','TEXT'],['posture','TEXT']]){try{await db.prepare('ALTER TABLE workouts ADD COLUMN '+c[0]+' '+c[1]).run()}catch(e){}}
+ try{await db.prepare('ALTER TABLE clients ADD COLUMN slug TEXT').run()}catch(e){}try{await db.prepare('ALTER TABLE clients ADD COLUMN category TEXT').run()}catch(e){}try{await db.prepare('ALTER TABLE workouts ADD COLUMN distance REAL').run()}catch(e){}try{await db.prepare("UPDATE clients SET category='תוכנית אישית' WHERE (category IS NULL OR category='') AND (name LIKE '%חברון%' OR name LIKE '%מיכאל%')").run()}catch(e){} for(const c of [['cardio','TEXT'],['speed','REAL'],['incline','REAL'],['duration','REAL'],['strength','TEXT'],['stretch','TEXT'],['posture','TEXT']]){try{await db.prepare('ALTER TABLE workouts ADD COLUMN '+c[0]+' '+c[1]).run()}catch(e){}}
 }
 function isCoach(req,env){const p=req.headers.get('X-Coach')||'';return !!env.COACH_PASSWORD&&p.length>0&&p===env.COACH_PASSWORD}
-function wmap(w){return{id:w.id,date:w.date,type:w.type,notes:w.notes,source:w.source,cardio:w.cardio||'',speed:w.speed,incline:w.incline,duration:w.duration,strength:w.strength||'',stretch:w.stretch||'',posture:w.posture||''}}
+function wmap(w){return{id:w.id,date:w.date,type:w.type,notes:w.notes,source:w.source,cardio:w.cardio||'',speed:w.speed,incline:w.incline,duration:w.duration,distance:w.distance,strength:w.strength||'',stretch:w.stretch||'',posture:w.posture||''}}
 function mmap(m){return{id:m.id,date:m.date,weight:m.weight,bodyfat:m.bodyfat,waist:m.waist,chest:m.chest,hips:m.hips,arm:m.arm,thigh:m.thigh,source:m.source}}
 async function allClients(db){
  const cs=(await db.prepare('SELECT * FROM clients ORDER BY created').all()).results;
  const ws=(await db.prepare('SELECT * FROM workouts ORDER BY date DESC').all()).results;
  const ms=(await db.prepare('SELECT * FROM measures ORDER BY date DESC').all()).results;
- return cs.map(c=>({id:c.id,name:c.name,phone:c.phone,goal:c.goal,age:c.age,height:c.height,startWeight:c.startWeight,plan:c.plan,token:c.token,slug:c.slug||'',workouts:ws.filter(w=>w.client_id===c.id).map(wmap),measures:ms.filter(m=>m.client_id===c.id).map(mmap)}));
+ return cs.map(c=>({id:c.id,name:c.name,phone:c.phone,goal:c.goal,age:c.age,height:c.height,startWeight:c.startWeight,plan:c.plan,category:c.category||'',token:c.token,slug:c.slug||'',workouts:ws.filter(w=>w.client_id===c.id).map(wmap),measures:ms.filter(m=>m.client_id===c.id).map(mmap)}));
 }
 async function meByToken(db,t){if(!t||t.length<8)return null;return db.prepare('SELECT * FROM clients WHERE token=? OR slug=?').bind(t,t).first()}
 async function meData(db,c){
@@ -37,7 +37,7 @@ function api(p,o){o=o||{};o.headers={'Content-Type':'application/json','X-Token'
 function load(){api('/api/me').then(render).catch(function(){document.getElementById('app').innerHTML='<div class="card">הקישור אינו תקין. פנה למאמן לקישור חדש.</div>'})}
 function radios(n,opts){return '<div class="choice">'+opts.map(function(o){return '<label><input type="radio" name="'+n+'" value="'+o+'">'+o+'</label>'}).join('')+'</div>'}
 function chosen(n){var e=document.querySelector('input[name="'+n+'"]:checked');return e?e.value:''}
-function rtext(w){if(w.cardio||w.strength||w.stretch||w.posture){var p=[];if(w.cardio)p.push('אירובי: '+w.cardio+(w.speed!=null?' · מהירות '+w.speed:'')+(w.incline!=null?' · שיפוע '+w.incline:'')+(w.duration!=null?' · זמן '+w.duration+' דק׳':''));if(w.strength)p.push('כוח: '+w.strength);if(w.stretch)p.push('מתיחות: '+w.stretch);if(w.posture)p.push('יציבה: '+w.posture);return p.join(' | ')}return(w.type||'')+(w.notes?' · '+w.notes:'')}
+function rtext(w){if(w.cardio||w.strength||w.stretch||w.posture){var p=[];if(w.cardio)p.push('אירובי: '+w.cardio+(w.speed!=null?' · מהירות '+w.speed:'')+(w.distance!=null?' · מרחק '+w.distance+' מטר':'')+(w.incline!=null?' · שיפוע '+w.incline:'')+(w.duration!=null?' · זמן '+w.duration+' דק׳':''));if(w.strength)p.push('כוח: '+w.strength);if(w.stretch)p.push('מתיחות: '+w.stretch);if(w.posture)p.push('יציבה: '+w.posture);return p.join(' | ')}return(w.type||'')+(w.notes?' · '+w.notes:'')}
 function render(d){
  document.getElementById('hello').textContent='שלום '+d.name+' 👋';
  var now=new Date(),day=(now.getDay()+6)%7,mon=new Date(now);mon.setDate(now.getDate()-day);mon.setHours(0,0,0,0);
@@ -45,7 +45,7 @@ function render(d){
  h+='<div class="card"><h2>📈 ההתקדמות השבועית שלי</h2><div class="grid"><div>דיווחים השבוע<div class="big">'+week+'</div></div><div>משקל אחרון<div class="big">'+(last&&last.weight!=null?last.weight+' ק"ג':'—')+'</div></div></div></div>';
  h+='<div class="card"><h2>🎯 התוכנית שלי</h2>'+(d.goal?'<div class="muted">מטרה: '+esc(d.goal)+'</div>':'')+'<pre>'+esc(d.plan||'המאמן עוד לא הזין תוכנית.')+'</pre></div>';
  h+='<div class="card"><h2>✅ דיווח ביצוע</h2>';
- h+='<div class="sec"><h2>🏃 אירובי</h2>'+radios('cardio',['ריצה','הליכה','שחייה'])+'<div class="grid"><div><label>מהירות</label><input type="number" step="0.1" id="speed"></div><div><label>שיפוע</label><input type="number" step="0.1" id="incline"></div><div><label>זמן (דקות)</label><input type="number" step="1" id="duration"></div></div></div>';
+ h+='<div class="sec"><h2>🏃 אירובי</h2>'+radios('cardio',['ריצה','הליכה','שחייה'])+'<div class="grid"><div><label>מהירות</label><input type="number" step="0.1" id="speed"></div><div><label>שיפוע</label><input type="number" step="0.1" id="incline"></div><div><label>זמן (דקות)</label><input type="number" step="1" id="duration"></div></div><div id="swimBox" style="display:none;margin-top:10px"><div class="muted">שחייה: אפשר להזין זמן או מרחק (או שניהם)</div><div class="grid"><div><label>זמן שחייה (דקות)</label><input type="number" step="1" min="0" id="swimTime" placeholder="למשל 30"></div><div><label>מרחק שחייה (מטרים)</label><input type="number" step="1" min="0" id="distance" placeholder="למשל 1000"></div></div></div></div>';
  h+='<div class="sec"><h2>🏋️ כוח</h2>'+radios('strength',['בוצע לפי התוכנית','לא בוצע','בוצע חלקי'])+'</div>';
  h+='<div class="sec"><h2>🧘 מתיחות</h2>'+radios('stretch',['בוצע','לא בוצע'])+'</div>';
  h+='<div class="sec"><h2>🧍 יציבה</h2>'+radios('posture',['בוצע','לא בוצע'])+'</div>';
@@ -54,9 +54,9 @@ function render(d){
  if(!d.workouts.length)h+='<div class="muted">עוד לא דיווחת.</div>';
  d.workouts.slice(0,10).forEach(function(w){h+='<div class="row">'+esc(w.date)+' · '+esc(rtext(w))+'</div>'});
  h+='</div><p class="muted">הקישור הזה אישי וסודי — רק אתה והמאמן רואים את הדיווחים שלך.</p>';
- document.getElementById('app').innerHTML=h;
+ document.getElementById('app').innerHTML=h;document.querySelectorAll('input[name="cardio"]').forEach(function(r){r.addEventListener('change',function(){document.getElementById('swimBox').style.display=chosen('cardio')==='שחייה'?'block':'none';});});
 }
-function sendReport(){var b={cardio:chosen('cardio'),speed:document.getElementById('speed').value,incline:document.getElementById('incline').value,duration:document.getElementById('duration').value,strength:chosen('strength'),stretch:chosen('stretch'),posture:chosen('posture')};api('/api/me/workouts',{method:'POST',body:JSON.stringify(b)}).then(function(){alert('הדיווח נשלח למאמן ✅');load()}).catch(function(e){alert(e.message)})}
+function sendReport(){var b={cardio:chosen('cardio'),speed:document.getElementById('speed').value,incline:document.getElementById('incline').value,duration:(chosen('cardio')==='שחייה'&&document.getElementById('swimTime').value?document.getElementById('swimTime').value:document.getElementById('duration').value),distance:(chosen('cardio')==='שחייה'?document.getElementById('distance').value:''),strength:chosen('strength'),stretch:chosen('stretch'),posture:chosen('posture')};api('/api/me/workouts',{method:'POST',body:JSON.stringify(b)}).then(function(){alert('הדיווח נשלח למאמן ✅');load()}).catch(function(e){alert(e.message)})}
 load();
 </script><script src="https://zeev-clients.vercel.app/install.js?v=20261227" defer></script></body></html>`;
 export default{async fetch(req,env){
@@ -75,9 +75,9 @@ export default{async fetch(req,env){
     const cardio=pick(b.cardio,['ריצה','הליכה','שחייה']),strength=pick(b.strength,['בוצע לפי התוכנית','לא בוצע','בוצע חלקי']),stretch=pick(b.stretch,['בוצע','לא בוצע']),posture=pick(b.posture,['בוצע','לא בוצע']);
     if(!cardio&&!strength&&!stretch&&!posture)return json({error:'יש למלא לפחות חלק אחד בדיווח'},400);
     const parts=[];
-    if(cardio)parts.push('אירובי: '+cardio+(num(b.speed)!=null?' מהירות '+num(b.speed):'')+(num(b.incline)!=null?' שיפוע '+num(b.incline):'')+(num(b.duration)!=null?' זמן '+num(b.duration)+' דק׳':''));
+    if(cardio)parts.push('אירובי: '+cardio+(num(b.speed)!=null?' מהירות '+num(b.speed):'')+(num(b.distance)!=null?' מרחק '+num(b.distance)+' מטר':'')+(num(b.incline)!=null?' שיפוע '+num(b.incline):'')+(num(b.duration)!=null?' זמן '+num(b.duration)+' דק׳':''));
     if(strength)parts.push('כוח: '+strength);if(stretch)parts.push('מתיחות: '+stretch);if(posture)parts.push('יציבה: '+posture);
-    await env.DB.prepare('INSERT INTO workouts (id,client_id,date,type,notes,source,cardio,speed,incline,duration,strength,stretch,posture) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(uid(),c.id,new Date().toISOString().slice(0,10),'דיווח ביצוע',parts.join(' | '),'trainee',cardio,num(b.speed),num(b.incline),num(b.duration),strength,stretch,posture).run();
+    await env.DB.prepare('INSERT INTO workouts (id,client_id,date,type,notes,source,cardio,speed,incline,duration,distance,strength,stretch,posture) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(uid(),c.id,new Date().toISOString().slice(0,10),'דיווח ביצוע',parts.join(' | '),'trainee',cardio,num(b.speed),num(b.incline),num(b.duration),num(b.distance),strength,stretch,posture).run();
     return json({ok:true});
    }
    return json({error:'לא נמצא'},404);
@@ -93,8 +93,8 @@ export default{async fetch(req,env){
     const stmts=[];
     for(const c of clients){
      if(!c.id||!c.name)continue;
-     let slug=c.slug||slugOf[c.id]||'';if(!slug){do{slug=slugBase(c.name)+'-'+randCode()}while(usedSlugs[slug])}usedSlugs[slug]=1;stmts.push(env.DB.prepare('INSERT INTO clients (id,name,phone,goal,age,height,startWeight,plan,token,created,slug) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,phone=excluded.phone,goal=excluded.goal,age=excluded.age,height=excluded.height,startWeight=excluded.startWeight,plan=excluded.plan,token=excluded.token,slug=excluded.slug').bind(s(c.id,60),s(c.name,120),s(c.phone,40),s(c.goal,300),s(c.age,10),s(c.height,10),s(c.startWeight,10),s(c.plan,8000),c.token||tokenOf[c.id]||newToken(),new Date().toISOString(),slug));
-     for(const w of(c.workouts||[])){if(!w.id||!w.date)continue;stmts.push(env.DB.prepare('INSERT INTO workouts (id,client_id,date,type,notes,source,cardio,speed,incline,duration,strength,stretch,posture) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET date=excluded.date,type=excluded.type,notes=excluded.notes,cardio=excluded.cardio,speed=excluded.speed,incline=excluded.incline,duration=excluded.duration,strength=excluded.strength,stretch=excluded.stretch,posture=excluded.posture').bind(s(w.id,60),s(c.id,60),s(w.date,10),s(w.type,60),s(w.notes,1000),s(w.source,20)||'coach',s(w.cardio,20),num(w.speed),num(w.incline),num(w.duration),s(w.strength,40),s(w.stretch,20),s(w.posture,20)))}
+     let slug=c.slug||slugOf[c.id]||'';if(!slug){do{slug=slugBase(c.name)+'-'+randCode()}while(usedSlugs[slug])}usedSlugs[slug]=1;stmts.push(env.DB.prepare('INSERT INTO clients (id,name,phone,goal,age,height,startWeight,plan,category,token,created,slug) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,phone=excluded.phone,goal=excluded.goal,age=excluded.age,height=excluded.height,startWeight=excluded.startWeight,plan=excluded.plan,category=excluded.category,token=excluded.token,slug=excluded.slug').bind(s(c.id,60),s(c.name,120),s(c.phone,40),s(c.goal,300),s(c.age,10),s(c.height,10),s(c.startWeight,10),s(c.plan,8000),pick(c.category,['תוכנית אישית','חדר כושר'])||'',c.token||tokenOf[c.id]||newToken(),new Date().toISOString(),slug));
+     for(const w of(c.workouts||[])){if(!w.id||!w.date)continue;stmts.push(env.DB.prepare('INSERT INTO workouts (id,client_id,date,type,notes,source,cardio,speed,incline,duration,distance,strength,stretch,posture) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET date=excluded.date,type=excluded.type,notes=excluded.notes,cardio=excluded.cardio,speed=excluded.speed,incline=excluded.incline,duration=excluded.duration,distance=excluded.distance,strength=excluded.strength,stretch=excluded.stretch,posture=excluded.posture').bind(s(w.id,60),s(c.id,60),s(w.date,10),s(w.type,60),s(w.notes,1000),s(w.source,20)||'coach',s(w.cardio,20),num(w.speed),num(w.incline),num(w.duration),num(w.distance),s(w.strength,40),s(w.stretch,20),s(w.posture,20)))}
      for(const m of(c.measures||[])){if(!m.id||!m.date)continue;stmts.push(env.DB.prepare('INSERT INTO measures (id,client_id,date,weight,bodyfat,waist,chest,hips,arm,thigh,source) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET date=excluded.date,weight=excluded.weight,bodyfat=excluded.bodyfat,waist=excluded.waist,chest=excluded.chest,hips=excluded.hips,arm=excluded.arm,thigh=excluded.thigh').bind(s(m.id,60),s(c.id,60),s(m.date,10),num(m.weight),num(m.bodyfat),num(m.waist),num(m.chest),num(m.hips),num(m.arm),num(m.thigh),s(m.source,20)||'coach'))}
     }
     for(const id of(del.workouts||[]))stmts.push(env.DB.prepare('DELETE FROM workouts WHERE id=?').bind(s(id,60)));
