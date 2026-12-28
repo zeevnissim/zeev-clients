@@ -62,7 +62,7 @@ const GYM_SCRIPT = `<script>(function(){ var stok=decodeURIComponent(location.pa
         const id = decodeURIComponent(path.split('/')[4]);
         const client = await env.DB.prepare('SELECT id FROM clients WHERE id=?').bind(id).first();
         if (!client) return json({ error: 'מתאמן לא נמצא' }, 404);
-        if (req.method === 'GET') return fileResponse(env, id);
+        if (path.endsWith('/meta')) { const m = await meta(env, id); return m ? json(m) : json({ error: 'אין קובץ תוכנית' }, 404); } if (req.method === 'GET') return fileResponse(env, id);
         if (req.method === 'DELETE') {
           await env.DB.batch([env.DB.prepare('DELETE FROM plan_files WHERE client_id=?').bind(id),
             env.DB.prepare('DELETE FROM plan_chunks WHERE client_id=?').bind(id)]);
