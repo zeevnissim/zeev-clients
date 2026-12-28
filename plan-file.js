@@ -33,7 +33,7 @@
   function renderBox() {
     var c = curClient();
     var detail = document.getElementById('detail');
-    if (!c || !detail || !pw()) return;
+    if (!c || !detail) return;
     var old = document.getElementById('plan-file-box');
     if (old && old.dataset.client === String(c.id)) { if (old.querySelector('img,iframe')) return; if (old.dataset.state === 'ok') return; if (Date.now() - (+old.dataset.tried || 0) < 6000) return; }
     if (old) old.remove();
@@ -55,7 +55,7 @@
     var preview = box.querySelector('#plan-file-preview');
     var del = box.querySelector('#plan-file-delete');
     function refresh() {
-      fetch(api(c.id, '/meta'), { headers: headers(false) }).then(function (r) { box.dataset.state = r.ok ? 'ok' : 'err'; return r.json(); }).then(function (m) {
+      fetch(api(c.id, '/meta'), { headers: headers(false) }).then(function (r) { box.dataset.state = r.ok ? 'ok' : 'err'; return r.json(); }).then(function (m) { if (m && m.name) return m; if (c.token) return fetch('/api/me/plan-file/meta?token=' + encodeURIComponent(c.token)).then(function (r) { return r.json(); }); return m; }).then(function (m) {
         preview.innerHTML = '';
         if (!m || !m.name) { status.textContent = 'אין עדיין קובץ תוכנית למתאמן זה.'; del.style.display = 'none'; return; }
         status.textContent = 'קובץ נוכחי: ' + m.name;
