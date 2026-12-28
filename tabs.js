@@ -14,7 +14,7 @@
   function reportText(w) {
     if (w.cardio || w.strength || w.stretch || w.posture) {
       var p = [];
-      p.push('🏃 אירובי: ' + (w.cardio ? w.cardio + (w.speed != null ? ' · מהירות ' + w.speed : '') + (w.incline != null ? ' · שיפוע ' + w.incline : '') + (w.duration != null ? ' · זמן ' + w.duration + ' דק׳' : '') : '—'));
+      p.push('🏃 אירובי: ' + (w.cardio ? w.cardio + (w.speed != null ? ' · מהירות ' + w.speed : '') + (w.distance != null ? ' · מרחק ' + w.distance + ' מטר' : '') + (w.incline != null ? ' · שיפוע ' + w.incline : '') + (w.duration != null ? ' · זמן ' + w.duration + ' דק׳' : '') : '—'));
       p.push('🏋️ כוח: ' + (w.strength || '—'));
       p.push('🧘 מתיחות: ' + (w.stretch || '—'));
       p.push('🧍 יציבה: ' + (w.posture || '—'));
