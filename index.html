@@ -84,7 +84,7 @@ function renderDetail(){
  +(alerts(c).length?'<p><span class="badge warn">'+alerts(c).map(esc).join(' · ')+'</span></p>':'')
  +'<div class="grid"><div><label>טלפון</label><input id="dPhone" value="'+esc(c.phone||'')+'"></div><div><label>מטרה</label><input id="dGoal" value="'+esc(c.goal||'')+'"></div><div><label>רמה</label><select id="dLevel">'+['מתחיל','בינוני','מתקדם'].map(function(l){return '<option'+(c.level===l?' selected':'')+'>'+l+'</option>'}).join('')+'</select></div><div><label>יעד שבועי</label><input id="dTarget" type="number" min="1" max="14" value="'+t+'"></div><div><label>חידוש תוכנית</label><input id="dRenewal" type="date" value="'+esc(c.renewal||'')+'"></div></div>'
  +'<p><button onclick="saveDetails()">שמירת פרטים</button></p></div>'
- +'<div class="card"><h2>📋 תוכנית אימון</h2><textarea id="plan" placeholder="הדביקו כאן את תוכנית האימון…">'+esc(c.plan||'')+'</textarea><p><button onclick="savePlan()">שמירת תוכנית</button></p></div>'
+ +'<div class="card"><h2>📋 תוכנית אימון</h2><textarea id="plan" placeholder="הדביקו כאן את תוכנית האימון…">'+esc(c.plan||'')+'</textarea><p style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="savePlan()">שמירת תוכנית</button><button type="button" id="gymBuildBtn" style="background:#111827;color:#fff;font-weight:800" onclick="if(window.openGymBuilder)window.openGymBuilder()">🏋️ בניית תוכנית</button></p></div>'
  +'<div class="card"><h2>🏋️ אימונים — השבוע '+wc+'/'+t+'</h2><div class="bar"><i style="width:'+Math.min(100,wc/t*100)+'%" ></i></div>'
  +'<form id="wForm" style="margin-top:12px"><div class="grid"><div><label>תאריך</label><input name="date" type="date" value="'+today()+'" required></div><div><label>סוג אימון</label><input name="type" placeholder="כוח / אירובי / רגליים" required></div><div><label>הערות</label><input name="notes" placeholder="איך היה?"></div></div><p><button>רישום אימון</button></p></form>'
  +(wrows?'<div class="scroll"><table><tr><th>תאריך</th><th>סוג</th><th>הערות</th><th></th></tr>'+wrows+'</table></div>':'<p class="muted">עדיין לא נרשמו אימונים.</p>')+'</div>'
@@ -132,4 +132,4 @@ render();
 
  
 </html><script src="sync.js?v=20261227"></script><script src="tabs.js"></script><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script><script src="install.js?v=20261227" defer></script>
-<script src="plan-file.js?v=20261226"></script><script src="category.js?v=20261228"></script><script src="gym.js?v=20261228e"></script>
+<script src="plan-file.js?v=20261226"></script><script src="category.js?v=20261228"></script><script src="gym.js?v=20261228f"></script>
