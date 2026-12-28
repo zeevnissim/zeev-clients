@@ -29,7 +29,7 @@ async function fileResponse(env, id) {
 }
 const TRAINEE_SCRIPT = `<script>(function(){
   function stripLevel(){document.querySelectorAll('p,div,span,li').forEach(function(el){var t=(el.textContent||'').trim();if(/^רמה\s*[:：]/.test(t)&&t.length<40)el.remove();});}
-  stripLevel();
+  stripLevel();setInterval(function(){document.querySelectorAll('h1,h2,h3,button').forEach(function(el){if(/צעדים|Health Connect|Apple Health/.test(el.textContent)){var s=el.closest('.sec,.card,section');if(s)s.style.display='none';else el.style.display='none'}})},500);
   var token=decodeURIComponent(location.pathname.split('/').filter(Boolean).pop()||'');
   fetch('/api/me/plan-file/meta?token='+encodeURIComponent(token)).then(function(r){return r.ok?r.json():null;}).then(function(m){
     if(!m||!m.name)return;
