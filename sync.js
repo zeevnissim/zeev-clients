@@ -19,7 +19,7 @@
   function toLocal(c) {
     return {
       id: c.id, name: c.name, phone: c.phone, goal: c.goal, level: c.age || 'מתחיל',
-      target: +c.height || 3, renewal: c.startWeight || '', plan: c.plan || '', token: c.token, slug: c.slug || '',
+      target: +c.height || 3, renewal: c.startWeight || '', plan: c.plan || '', category: c.category || '', token: c.token, slug: c.slug || '',
       workouts: c.workouts || [],
       measures: (c.measures || []).map(function (m) {
         return { id: m.id, date: m.date, weight: m.weight, fat: m.bodyfat, waist: m.waist, chest: m.chest, hips: m.hips, arm: m.arm, thigh: m.thigh, source: m.source };
@@ -29,7 +29,7 @@
   function toServer(c) {
     return {
       id: String(c.id), name: c.name, phone: c.phone, goal: c.goal, age: c.level || '',
-      height: String(c.target || 3), startWeight: c.renewal || '', plan: c.plan || '', token: c.token || '', slug: c.slug || '',
+      height: String(c.target || 3), startWeight: c.renewal || '', plan: c.plan || '', category: c.category || '', token: c.token || '', slug: c.slug || '',
       workouts: c.workouts || [],
       measures: (c.measures || []).map(function (m) {
         return { id: m.id, date: m.date, weight: m.weight, bodyfat: m.fat, waist: m.waist, chest: m.chest, hips: m.hips, arm: m.arm, thigh: m.thigh, source: m.source };
