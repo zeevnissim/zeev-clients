@@ -52,7 +52,7 @@
     lab.innerHTML = '<input type="checkbox" class="postureCheck" value="' + i + '" style="width:auto"> <span>' + esc(p[0]) + '</span>';
     checks.appendChild(lab);
   });
-  var postBtn = el('button', btnCss, '🔍 נתח יציבה והפק אינפוגרפיקה');
+  var postBtn = el('button', btnCss + ';display:none;width:100%;font-size:18px', '✨ הפק — נתח יציבה והפק אינפוגרפיקה'); postBtn.id = 'postureGenerateBtn'; function syncPostBtn(){ var any = checks.querySelectorAll('.postureCheck:checked').length > 0; postBtn.style.display = any ? 'block' : 'none'; } checks.addEventListener('change', syncPostBtn);
   var postOut = el('div', 'margin-top:10px');
   var postClear = el('button', btnCss + ';background:#475569', '🧹 נקה'); postClear.onclick = function () { clearAll(); }; postCard.append(postName, checks, postBtn, postClear, postOut);
   wrap.append(planCard, postCard);
