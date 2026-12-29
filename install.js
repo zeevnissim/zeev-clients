@@ -76,7 +76,7 @@
     if (isReport) {
       var logo = document.querySelector('.wrap img') || document.querySelector('img[alt*="ZEEV"]');
       if (logo && logo.parentNode) {
-        logo.style.verticalAlign = 'middle';
+        logo.style.cssText += ';display:inline-block;vertical-align:middle;margin:0'; logo.parentNode.style.textAlign = 'center';
         logo.parentNode.insertBefore(btn, logo.nextSibling);
         return;
       }
