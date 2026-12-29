@@ -1,6 +1,6 @@
 // Save-as-app (PWA) install button - Android Chrome + iPhone Safari
 (function () {
-  if (window.__installAppLoaded) return; window.__installAppLoaded = true; var isReport = location.pathname.indexOf('/report/') === 0;
+  if (window.__installAppLoaded2) return; window.__installAppLoaded2 = true; var isReport = location.pathname.indexOf('/report/') === 0;
   var appTitle = isReport ? 'הדיווח שלי' : 'מעקב מתאמנים';
   // iPhone / iPad home-screen tags (also set statically on the coach page).
   // Injected here too so trainee report pages get them: the saved app
@@ -62,7 +62,7 @@
       help.style.display = 'flex';
     }
   };
-  document.body.appendChild(btn); setInterval(function(){ btn.textContent='📱 שמור כאפליקציה במסך הבית'; if(!document.body.contains(btn)) document.body.appendChild(btn); if(!document.body.contains(help)) document.body.appendChild(help); },1000);
+  document.body.appendChild(btn); setInterval(function(){ btn.textContent='📱 שמור כאפליקציה במסך הבית'; btn.style.display=''; btn.style.bottom=(isReport?76:16)+'px'; if(!document.body.contains(btn)) document.body.appendChild(btn); if(!document.body.contains(help)) document.body.appendChild(help); },1000);
   document.body.appendChild(help);
   document.getElementById('installHelpClose').onclick = function () { help.style.display = 'none'; };
   help.addEventListener('click', function (e) { if (e.target === help) help.style.display = 'none'; });
