@@ -12,7 +12,7 @@
   panel.id = 'coachTabPanel'; panel.style.display = 'none';
   function esc2(x) { return typeof esc === 'function' ? esc(x) : String(x == null ? '' : x); }
   function reportText(w) {
-    if (w.cardio || w.strength || w.stretch || w.posture) {
+    if (w.notes && w.notes.indexOf('הערה') >= 0) { return esc2(w.notes).split(' | ').join('<br>'); }    if (w.cardio || w.strength || w.stretch || w.posture || w.swimming) {
       var p = [];
       p.push('🏃 אירובי: ' + (w.cardio ? w.cardio + (w.speed != null ? ' · מהירות ' + w.speed : '') + (w.distance != null ? ' · מרחק ' + w.distance + ' מטר' : '') + (w.incline != null ? ' · שיפוע ' + w.incline : '') + (w.duration != null ? ' · זמן ' + w.duration + ' דק׳' : '') : '—'));
       p.push('🏋️ כוח: ' + (w.strength || '—'));
