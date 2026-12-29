@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>זאב ניסים - מאמן כושר אישי</title>
+  <style>
+    /* =====================================================================
+       BLACK & RED FORMAL/CLASSIC THEME SYSTEM (3 Themes)
+       ===================================================================== */
+    :root,
+    [data-theme="black-red"] {
+      --bg: #0c0c0e;
+      --bg-elevated: #141418;
+      --card: #141418;
+      --card-alt: #1a1a20;
+      --card-hover: #22222a;
+      --border: #2a2a32;
+      --border-strong: #3a3a46;
+      --text: #f5f5f7;
+      --text-muted: #a1a1aa;
+      --primary: #dc2626;
+      --primary-hover: #ef4444;
+      --primary-text: #ffffff;
+      --accent: #ef4444;
+      --accent-soft: rgba(220, 38, 38, 0.14);
+      --accent-text: #f87171;
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.65);
+    }
+
+    [data-theme="red-light"] {
+      --bg: #f8f8f9;
+      --bg-elevated: #ffffff;
+      --card: #ffffff;
+      --card-alt: #f4f4f6;
+      --card-hover: #ececef;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #111114;
+      --text-muted: #52525b;
+      --primary: #b91c1c;
+      --primary-hover: #991b1b;
+      --primary-text: #ffffff;
+      --accent: #b91c1c;
+      --accent-soft: rgba(185, 28, 28, 0.1);
+      --accent-text: #991b1b;
+      --success: #15803d;
+      --success-soft: rgba(21, 128, 61, 0.1);
+      --warning: #b45309;
+      --warning-soft: rgba(180, 83, 9, 0.1);
+      --danger: #b91c1c;
+      --danger-soft: rgba(185, 28, 28, 0.12);
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.14);
+    }
+
+    [data-theme="black-silver"] {
+      --bg: #0e0e10;
+      --bg-elevated: #18181b;
+      --card: #18181b;
+      --card-alt: #202024;
+      --card-hover: #27272a;
+      --border: #2e2e33;
+      --border-strong: #3f3f46;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --primary: #d4d4d8;
+      --primary-hover: #e4e4e7;
+      --primary-text: #0e0e10;
+      --accent: #d4d4d8;
+      --accent-soft: rgba(212, 212, 216, 0.14);
+      --accent-text: #e4e4e7;
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.65);
+    }
+
+    /* =====================================================================
+       BASE RESET & FORMAL TYPOGRAPHY
+       ===================================================================== */
+    :root,
+    [data-theme="navy-light"] {
+      --bg: #F8F9FA;
+      --bg-elevated: #FFFFFF;
+      --card: #FFFFFF;
+      --card-hover: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #1E293B;
+      --text-muted: #64748B;
+      --primary: #0F2942;
+      --primary-hover: #173A5C;
+      --primary-text: #FFFFFF;
+      --accent: #B08D57;
+      --accent-soft: rgba(176, 141, 87, 0.12);
+      --accent-text: #8A6B3C;
+      --success: #1E6B52;
+      --success-soft: rgba(30, 107, 82, 0.1);
+      --warning: #9A6B16;
+      --warning-soft: rgba(154, 107, 22, 0.1);
+      --danger: #8B2635;
+      --danger-soft: rgba(139, 38, 53, 0.1);
+      --shadow: 0 2px 10px rgba(15, 41, 66, 0.05);
+      --shadow-lg: 0 12px 32px rgba(15, 41, 66, 0.12);
+    }
+
+    [data-theme="midnight-gold"] {
+      --bg: #0B1524;
+      --bg-elevated: #0F1C30;
+      --card: #132238;
+      --card-hover: #1A2D48;
+      --border: rgba(197, 160, 89, 0.18);
+      --border-strong: rgba(197, 160, 89, 0.35);
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --primary: #C5A059;
+      --primary-hover: #D4B475;
+      --primary-text: #0B1524;
+      --accent: #C5A059;
+      --accent-soft: rgba(197, 160, 89, 0.14);
+      --accent-text: #DFC287;
+      --success: #4CA885;
+      --success-soft: rgba(76, 168, 133, 0.14);
+      --warning: #D4A44A;
+      --warning-soft: rgba(212, 164, 74, 0.14);
+      --danger: #D16B7A;
+      --danger-soft: rgba(209, 107, 122, 0.14);
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="graphite-silver"] {
+      --bg: #F2F2F0;
+      --bg-elevated: #FFFFFF;
+      --card: #FFFFFF;
+      --card-hover: #F7F7F5;
+      --border: #DCDCD8;
+      --border-strong: #C2C2BC;
+      --text: #262626;
+      --text-muted: #666662;
+      --primary: #262626;
+      --primary-hover: #3D3D3D;
+      --primary-text: #FFFFFF;
+      --accent: #475569;
+      --accent-soft: rgba(71, 85, 105, 0.1);
+      --accent-text: #334155;
+      --success: #2F6652;
+      --success-soft: rgba(47, 102, 82, 0.1);
+      --warning: #8A6522;
+      --warning-soft: rgba(138, 101, 34, 0.1);
+      --danger: #7F2D36;
+      --danger-soft: rgba(127, 45, 54, 0.1);
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    /* =====================================================================
+       BASE RESET & CLASSIC TYPOGRAPHY
+       ===================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: "Segoe UI", "David", system-ui, -apple-system, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      direction: rtl;
+      line-height: 1.5;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      overflow-x: hidden;
+    }
+
+    .serif-heading {
+      font-family: "David", "Times New Roman", "Frank Ruhl Libre", Georgia, serif;
+      letter-spacing: 0.2px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* =====================================================================
+       LAYOUT SHELL
+       ===================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 264px;
+      background: var(--bg-elevated);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+      transition: transform 0.25s ease, background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      padding: 18px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-slot {
+      width: 64px;
+      height: 54px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 3px;
+    }
+
+    .logo-slot-sm {
+      width: 44px;
+      height: 38px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 2px;
+    }
+
+    .logo-slot img,
+    .logo-slot-sm img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .logo-slot-sm {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      background: #0c0c0e;
+      border: 1px solid var(--border-strong);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .logo-slot img,
+    .logo-slot-sm img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .logo-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-link-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .logo-link-btn:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--accent-text);
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      margin-top: 2px;
+    }
+
+    .nav-list {
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      border-right: 3px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: right;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--card-hover);
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--text);
+      border-right-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .theme-quick-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .theme-swatches {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .swatch-btn.active {
+      box-shadow: 0 0 0 2px var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: 66px;
+      padding: 0 24px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .page-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Reliable Dropdown Theme Switcher */
+    .theme-dropdown {
+      position: relative;
+      z-index: 60;
+    }
+
+    .theme-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .theme-trigger:hover {
+      border-color: var(--accent);
+    }
+
+    .theme-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(0,0,0,0.15);
+      display: inline-block;
+    }
+
+    .theme-menu {
+      display: none;
+      position: absolute;
+      left: 0;
+      top: calc(100% + 6px);
+      width: 240px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      padding: 6px;
+      z-index: 100;
+    }
+
+    .theme-menu.open {
+      display: block;
+    }
+
+    .theme-menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: right;
+    }
+
+    .theme-menu-item:hover {
+      background: var(--card-hover);
+    }
+
+    .theme-menu-item.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .content {
+      padding: 26px;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       CLASSIC UI COMPONENTS
+       ===================================================================== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .kpi-card {
+      border-top: 3px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--card-alt);
+    }
+    .kpi-card.gold-top {
+      border-top-color: var(--accent);
+    }
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text);
+      font-family: "David", Georgia, serif;
+    }
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-accent {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+    .btn-accent:hover { opacity: 0.9; }
+
+    .btn-ghost {
+      background: var(--card);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-ghost:hover { background: var(--card-hover); }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+    }
+    .label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .badge-success { background: var(--success-soft); color: var(--success); border-color: rgba(30, 107, 82, 0.25); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); border-color: rgba(154, 107, 22, 0.25); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(139, 38, 53, 0.25); }
+    .badge-neutral { background: var(--accent-soft); color: var(--accent-text); border-color: rgba(176, 141, 87, 0.3); }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .subtabs {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--card);
+      margin-bottom: 20px;
+    }
+    .subtab-btn {
+      padding: 9px 20px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .subtab-btn + .subtab-btn {
+      border-right: 1px solid var(--border);
+    }
+    .subtab-btn.active {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+    }
+    th, td {
+      padding: 12px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    th {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.78rem;
+      background: var(--bg);
+    }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    /* Tabata Ring */
+    .tabata-ring-wrap {
+      position: relative;
+      width: 230px;
+      height: 230px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tabata-ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+    }
+    .tabata-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .tabata-phase {
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .tabata-time {
+      font-size: 3.1rem;
+      font-weight: 700;
+      line-height: 1.05;
+      font-family: "David", Georgia, serif;
+    }
+    .tabata-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* Image Plan Cards */
+    .img-plan-thumb {
+      width: 100%;
+      height: 195px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      background: var(--bg);
+    }
+
+    /* Modals & Lightbox */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 21, 36, 0.72);
+      z-index: 120;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .overlay.open {
+      display: flex;
+    }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 24px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+    .lightbox-img {
+      max-width: 92vw;
+      max-height: 86vh;
+      border-radius: 6px;
+      border: 2px solid var(--accent);
+      background: #fff;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 22px;
+      background: var(--primary);
+      color: var(--primary-text);
+      border: 1px solid var(--accent);
+      padding: 11px 18px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      box-shadow: var(--shadow-lg);
+      z-index: 150;
+      display: none;
+    }
+    .toast.show {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    /* Utilities */
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+    .mb-4 { margin-bottom: 16px; }
+    .flex { display: flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .text-muted { color: var(--text-muted); font-size: 0.82rem; }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .sidebar {
+        position: fixed;
+        right: 0;
+        top: 0;
+        transform: translateX(100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .menu-toggle {
+        display: inline-flex;
+      }
+      .logo-slot-sm {
+        display: flex;
+      }
+      .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .content {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body data-theme="black-red">
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-row">
+          <div class="logo-slot" id="sidebarLogoSlot"></div>
+          <div>
+            <div class="brand-title serif-heading">זאב ניסים</div>
+            <div class="brand-sub">PERSONAL TRAINER</div>
+          </div>
+        </div>
+        <div class="logo-actions">
+          <input type="file" id="logoFileInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none;" />
+          <button type="button" class="logo-link-btn" onclick="document.getElementById('logoFileInput').click()">החלף לוגו</button>
+          <button type="button" class="logo-link-btn" id="resetLogoBtn" onclick="resetCustomLogo()" style="display:none;">אפס לוגו</button>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="dashboard">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          לוח בקרה
+        </button>
+        <button class="nav-btn" data-view="clients">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          לקוחות
+        </button>
+        <button class="nav-btn" data-view="plans">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          תוכניות אימון
+        </button>
+        <button class="nav-btn" data-view="images">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="1"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          תוכניות מתמונה
+        </button>
+        <button class="nav-btn" data-view="live">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          מעקב אימון חי
+        </button>
+        <button class="nav-btn" data-view="stats">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16v-6"/></svg>
+          סטטיסטיקות והתקדמות
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="theme-quick-label">ערכת נושא מהירה</span>
+        <div class="theme-swatches">
+          <button class="swatch-btn" data-set-theme="black-red" title="שחור ואדום (קלאסי)" style="background: linear-gradient(135deg, #0c0c0e 50%, #dc2626 50%);"></button>
+          <button class="swatch-btn" data-set-theme="red-light" title="אדום ובהיר" style="background: linear-gradient(135deg, #f8f8f9 50%, #b91c1c 50%);"></button>
+          <button class="swatch-btn" data-set-theme="black-silver" title="שחור וכסף" style="background: linear-gradient(135deg, #0e0e10 50%, #d4d4d8 50%);"></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="תפריט">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <div class="logo-slot-sm" id="mobileLogoSlot"></div>
+          <div class="page-title serif-heading" id="pageTitle">לוח בקרה</div>
+        </div>
+
+        <!-- Reliable Theme Dropdown -->
+        <div class="theme-dropdown" id="themeDropdown">
+          <button type="button" class="theme-trigger" id="themeTrigger" aria-expanded="false">
+            <span class="theme-dot" id="currentThemeDot" style="background:#dc2626;"></span>
+            <span id="currentThemeLabel">שחור ואדום (קלאסי)</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="theme-menu" id="themeMenu" role="menu">
+            <button type="button" class="theme-menu-item" data-set-theme="black-red">
+              <span class="flex items-center gap-2"><span class="theme-dot" style="background:#dc2626;"></span>שחור ואדום (קלאסי)</span>
+            </button>
+            <button type="button" class="theme-menu-item" data-set-theme="red-light">
+              <span class="flex items-center gap-2"><span class="theme-dot" style="background:#b91c1c;"></span>אדום ובהיר</span>
+            </button>
+            <button type="button" class="theme-menu-item" data-set-theme="black-silver">
+              <span class="flex items-center gap-2"><span class="theme-dot" style="background:#d4d4d8;"></span>שחור וכסף</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <div class="grid grid-4 mb-4">
+            <div class="card kpi-card">
+              <div class="kpi-label">לקוחות פעילים</div>
+              <div class="kpi-value" id="kpiActiveClients">0</div>
+              <div class="kpi-sub">מעקב שוטף</div>
+            </div>
+            <div class="card kpi-card gold-top">
+              <div class="kpi-label">אימונים השבוע</div>
+              <div class="kpi-value" id="kpiWorkoutsWeek">0</div>
+              <div class="kpi-sub">סה״כ ביצועים</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">אחוז השלמה</div>
+              <div class="kpi-value" id="kpiCompletion">0%</div>
+              <div class="kpi-sub">ממוצע התמדה</div>
+            </div>
+            <div class="card kpi-card gold-top">
+              <div class="kpi-label">דיווחים ממתינים</div>
+              <div class="kpi-value" id="kpiPendingReports">0</div>
+              <div class="kpi-sub">מתוכניות תמונה</div>
+            </div>
+          </div>
+
+          <div class="card mb-4">
+            <div class="section-header">
+              <div class="section-title serif-heading">פעולות מהירות</div>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button class="btn btn-primary" onclick="switchView('live')">אימון חי חדש</button>
+              <button class="btn btn-accent" onclick="openTabataQuick()">שעון טבטה</button>
+              <button class="btn btn-ghost" onclick="openAddClientModal()">+ הוספת לקוח</button>
+              <button class="btn btn-ghost" onclick="switchView('images')">דיווח תוכנית מתמונה</button>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="section-header">
+                <div class="section-title serif-heading">פעילות לקוחות אחרונה</div>
+              </div>
+              <div class="list-stack" id="recentActivityList"></div>
+            </div>
+            <div class="card">
+              <div class="section-header">
+                <div class="section-title serif-heading">דיווחי תוכניות מתמונה</div>
+              </div>
+              <div class="list-stack" id="recentImageReportsList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. CLIENTS -->
+        <section class="view" id="view-clients">
+          <div class="card">
+            <div class="section-header">
+              <div class="section-title serif-heading">מאגר לקוחות</div>
+              <div class="flex gap-2 flex-wrap">
+                <input type="text" id="clientSearch" class="input" placeholder="חיפוש לפי שם או מטרה..." style="width: 230px;" />
+                <button class="btn btn-primary" onclick="openAddClientModal()">+ הוספת לקוח</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>שם הלקוח</th>
+                    <th>טלפון</th>
+                    <th>מטרה</th>
+                    <th>גיל / משקל</th>
+                    <th>התמדה</th>
+                    <th>סטטוס</th>
+                    <th>פעולות</th>
+                  </tr>
+                </thead>
+                <tbody id="clientsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. WORKOUT PLANS & TABATA -->
+        <section class="view" id="view-plans">
+          <div class="subtabs">
+            <button class="subtab-btn active" id="subtabPlans" onclick="switchPlanSubtab('list')">תוכניות אימון מובנות</button>
+            <button class="subtab-btn" id="subtabTabata" onclick="switchPlanSubtab('tabata')">שעון טבטה (Tabata)</button>
+          </div>
+
+          <div id="plansListPanel">
+            <div class="section-header">
+              <div class="section-title serif-heading">ספריית תוכניות אימון</div>
+              <button class="btn btn-primary" onclick="openAddPlanModal()">+ תוכנית חדשה</button>
+            </div>
+            <div class="grid grid-2" id="plansGrid"></div>
+          </div>
+
+          <div id="plansTabataPanel" style="display: none;">
+            <div class="grid grid-2">
+              <div class="card" style="text-align: center;">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="badge badge-neutral" id="tabataStatusBadge">מוכן להפעלה</span>
+                  <button class="btn btn-ghost btn-sm" id="tabataMuteBtn" onclick="toggleTabataMute()">צלילים: פעיל</button>
+                </div>
+
+                <div class="tabata-ring-wrap">
+                  <svg viewBox="0 0 220 220">
+                    <circle cx="110" cy="110" r="96" fill="none" stroke="var(--border)" stroke-width="12"></circle>
+                    <circle id="tabataProgressCircle" cx="110" cy="110" r="96" fill="none" stroke="var(--primary)" stroke-width="12" stroke-linecap="butt" stroke-dasharray="603.19" stroke-dashoffset="0"></circle>
+                  </svg>
+                  <div class="tabata-center">
+                    <div class="tabata-phase" id="tabataPhaseLabel">הכנה</div>
+                    <div class="tabata-time" id="tabataTimeDisplay">10</div>
+                    <div class="tabata-meta" id="tabataRoundMeta">סט 1/1 • סבב 1/8</div>
+                  </div>
+                </div>
+
+                <div class="mt-3 mb-3" style="font-weight: 700; font-size: 0.96rem;" id="tabataCurrentExercise">תרגיל נוכחי: קפיצות כוכב</div>
+
+                <div class="flex gap-2 flex-wrap" style="justify-content: center;">
+                  <button class="btn btn-primary" id="tabataStartBtn" onclick="startPauseTabata()">התחל</button>
+                  <button class="btn btn-ghost" onclick="resetTabata()">איפוס</button>
+                  <button class="btn btn-accent" onclick="openLogTabataModal()">רישום ביצוע ללקוח</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="section-header">
+                  <div class="section-title serif-heading">הגדרות טבטה לעריכה אישית</div>
+                </div>
+
+                <div class="flex gap-2 flex-wrap mb-3">
+                  <button class="btn btn-ghost btn-sm" onclick="applyTabataPreset(10, 20, 10, 8, 1, 30)">קלאסי 20/10</button>
+                  <button class="btn btn-ghost btn-sm" onclick="applyTabataPreset(10, 40, 20, 6, 2, 60)">סיבולת 40/20</button>
+                  <button class="btn btn-ghost btn-sm" onclick="applyTabataPreset(10, 30, 30, 6, 1, 30)">כוח 30/30</button>
+                </div>
+
+                <div class="grid grid-3 mb-3">
+                  <div><label class="label">הכנה (שנ׳)</label><input type="number" class="input" id="tbPrep" value="10" min="0" /></div>
+                  <div><label class="label">עבודה (שנ׳)</label><input type="number" class="input" id="tbWork" value="20" min="5" /></div>
+                  <div><label class="label">מנוחה (שנ׳)</label><input type="number" class="input" id="tbRest" value="10" min="0" /></div>
+                  <div><label class="label">סבבים</label><input type="number" class="input" id="tbRounds" value="8" min="1" /></div>
+                  <div><label class="label">סטים</label><input type="number" class="input" id="tbSets" value="1" min="1" /></div>
+                  <div><label class="label">מנוחה בין סטים</label><input type="number" class="input" id="tbSetRest" value="30" min="0" /></div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="label">רשימת תרגילים (תרגיל אחד בכל שורה)</label>
+                  <textarea class="textarea" id="tbExercises" rows="4">קפיצות כוכב
+ברפיז
+סקוואט כנגד משקל גוף
+טיפוס הרים</textarea>
+                </div>
+
+                <div class="flex gap-2 mb-3">
+                  <input type="text" class="input" id="tbTemplateName" placeholder="שם תבנית לשמירה..." />
+                  <button class="btn btn-primary btn-sm" onclick="saveTabataTemplate()">שמור</button>
+                </div>
+
+                <label class="label">תבניות שמורות</label>
+                <div class="list-stack" id="tabataTemplatesList"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. IMAGE WORKOUT PLANS -->
+        <section class="view" id="view-images">
+          <div class="grid grid-2 mb-4">
+            <div class="card">
+              <div class="section-header">
+                <div class="section-title serif-heading">העלאת תוכנית מתמונה</div>
+              </div>
+              <div class="mb-3">
+                <label class="label">כותרת התוכנית</label>
+                <input type="text" class="input" id="imgPlanTitle" placeholder="לדוגמה: אימון גב וכתפיים - שבוע 3" />
+              </div>
+              <div class="mb-3">
+                <label class="label">בחירת קובץ תמונה מהמכשיר</label>
+                <input type="file" class="input" id="imgPlanFile" accept="image/*" />
+              </div>
+              <div class="mb-3">
+                <label class="label">או קישור ישיר לתמונה (URL)</label>
+                <input type="text" class="input" id="imgPlanUrl" placeholder="https://..." />
+              </div>
+              <button class="btn btn-primary" onclick="addImagePlan()">שמור תוכנית תמונה</button>
+            </div>
+
+            <div class="card">
+              <div class="section-header">
+                <div class="section-title serif-heading">דיווח ביצוע ללקוח</div>
+              </div>
+              <div class="grid grid-2 mb-3">
+                <div>
+                  <label class="label">לקוח</label>
+                  <select class="select" id="imgReportClient"></select>
+                </div>
+                <div>
+                  <label class="label">סטטוס ביצוע</label>
+                  <select class="select" id="imgReportStatus">
+                    <option value="בוצע">בוצע</option>
+                    <option value="לא בוצע">לא בוצע</option>
+                    <option value="ממתין">ממתין</option>
+                  </select>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="label">משך זמן (דקות) או סטופר מובנה</label>
+                <div class="flex gap-2 items-center flex-wrap">
+                  <input type="number" class="input" id="imgReportMinutes" placeholder="דקות" style="width: 105px;" />
+                  <span class="badge badge-neutral" id="stopwatchDisplay" style="font-size:0.9rem;">00:00</span>
+                  <button class="btn btn-ghost btn-sm" onclick="toggleStopwatch()" id="stopwatchBtn">התחל</button>
+                  <button class="btn btn-ghost btn-sm" onclick="resetStopwatch()">איפוס</button>
+                  <button class="btn btn-accent btn-sm" onclick="applyStopwatchToMinutes()">החל דקות</button>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="label">הערות</label>
+                <textarea class="textarea" id="imgReportNotes" rows="2" placeholder="הערות על ביצוע האימון, קשיים או משקלים..."></textarea>
+              </div>
+              <button class="btn btn-primary" onclick="saveImageReport()">שמור דיווח</button>
+            </div>
+          </div>
+
+          <div class="card mb-4">
+            <div class="section-header">
+              <div class="section-title serif-heading">כרטיסיות אימון מתמונה (לחץ להגדלה)</div>
+            </div>
+            <div class="grid grid-3" id="imagePlansGrid"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-header">
+              <div class="section-title serif-heading">היסטוריית דיווחים</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>תאריך</th>
+                    <th>לקוח</th>
+                    <th>סטטוס</th>
+                    <th>משך (דק׳)</th>
+                    <th>הערות</th>
+                  </tr>
+                </thead>
+                <tbody id="imageReportsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. LIVE WORKOUT TRACKER -->
+        <section class="view" id="view-live">
+          <div class="card mb-4">
+            <div class="grid grid-3 items-center">
+              <div>
+                <label class="label">לקוח</label>
+                <select class="select" id="liveClientSelect"></select>
+              </div>
+              <div>
+                <label class="label">תוכנית אימון</label>
+                <select class="select" id="livePlanSelect" onchange="renderLiveExercises()"></select>
+              </div>
+              <div style="text-align: center;">
+                <label class="label">טיימר מנוחה</label>
+                <div class="flex items-center gap-2 flex-wrap" style="justify-content: center;">
+                  <span class="badge badge-neutral" id="restTimerDisplay" style="font-size: 1rem;">00:00</span>
+                  <button class="btn btn-ghost btn-sm" onclick="startRestTimer(45)">45ש׳</button>
+                  <button class="btn btn-ghost btn-sm" onclick="startRestTimer(60)">60ש׳</button>
+                  <button class="btn btn-ghost btn-sm" onclick="startRestTimer(90)">90ש׳</button>
+                  <button class="btn btn-ghost btn-sm" onclick="togglePauseRestTimer()" id="restPauseBtn">השהה</button>
+                  <button class="btn btn-ghost btn-sm" onclick="resetRestTimer()">איפוס</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-header">
+              <div class="section-title serif-heading">מעקב תרגילים וסטים</div>
+              <button class="btn btn-primary" onclick="finishLiveWorkout()">שמור אימון להיסטוריית הלקוח</button>
+            </div>
+            <div class="list-stack" id="liveExercisesList"></div>
+          </div>
+        </section>
+
+        <!-- 6. STATISTICS -->
+        <section class="view" id="view-stats">
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="section-header">
+                <div class="section-title serif-heading">אימונים שבועיים לפי לקוח</div>
+              </div>
+              <div id="svgBarWorkouts"></div>
+            </div>
+            <div class="card">
+              <div class="section-header">
+                <div class="section-title serif-heading">אחוזי התמדה לפי לקוח</div>
+              </div>
+              <div id="svgBarAdherence"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal & Lightbox -->
+  <div class="overlay" id="modalOverlay" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <div class="overlay" id="lightboxOverlay" onclick="this.classList.remove('open')">
+    <img src="" alt="תצוגה מוגדלת" class="lightbox-img" id="lightboxImg" />
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =====================================================================
+    // EXACT UPLOADED LOGO AS CRISP INLINE SVG (ADAPTS TO ACTIVE THEME)
+    // Horizontal dumbbell/barbell + classic serif "ZEEV" / "NISSIM" + "personal / trainer"
+    // =====================================================================
+    function getDefaultLogoSvg(themeId) {
+      let fg = '#dc2626';
+      let line = '#dc2626';
+      let bg = '#0c0c0e';
+      if (themeId === 'red-light') {
+        fg = '#b91c1c';
+        line = '#b91c1c';
+        bg = '#ffffff';
+      } else if (themeId === 'black-silver') {
+        fg = '#e4e4e7';
+        line = '#a1a1aa';
+        bg = '#0e0e10';
+      }
+      return `
+        <svg viewBox="0 0 240 175" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-label="Zeev Nissim Personal Trainer Logo">
+          <rect width="240" height="175" rx="10" fill="${bg}"/>
+          <!-- Horizontal Barbell / Dumbbell -->
+          <g fill="${fg}">
+            <!-- Left end cap -->
+            <rect x="64" y="25" width="8" height="14" rx="2.5"/>
+            <!-- Left outer rounded plate -->
+            <rect x="75" y="14" width="14" height="36" rx="7"/>
+            <!-- Left inner rounded plate -->
+            <rect x="92" y="7" width="16" height="50" rx="8"/>
+            <!-- Center bar -->
+            <rect x="108" y="27" width="24" height="10" rx="2"/>
+            <!-- Right inner rounded plate -->
+            <rect x="132" y="7" width="16" height="50" rx="8"/>
+            <!-- Right outer rounded plate -->
+            <rect x="151" y="14" width="14" height="36" rx="7"/>
+            <!-- Right end cap -->
+            <rect x="168" y="25" width="8" height="14" rx="2.5"/>
+          </g>
+          <!-- Stacked Serif Brand Name -->
+          <text x="120" y="92" text-anchor="middle" fill="${fg}" font-family="'Times New Roman', Georgia, serif" font-size="36" font-weight="500" letter-spacing="2">ZEEV</text>
+          <text x="120" y="128" text-anchor="middle" fill="${fg}" font-family="'Times New Roman', Georgia, serif" font-size="36" font-weight="500" letter-spacing="2">NISSIM</text>
+          <!-- Personal Trainer between two horizontal lines -->
+          <line x1="18" y1="146" x2="78" y2="146" stroke="${line}" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="162" y1="146" x2="222" y2="146" stroke="${line}" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="120" y="147" text-anchor="middle" fill="${fg}" font-family="'Times New Roman', Georgia, serif" font-size="14" font-weight="400" letter-spacing="0.5">personal</text>
+          <text x="120" y="164" text-anchor="middle" fill="${fg}" font-family="'Times New Roman', Georgia, serif" font-size="14" font-weight="400" letter-spacing="0.5">trainer</text>
+        </svg>
+      `;
+    }
+
+    function renderBrandLogos() {
+      const slots = [document.getElementById('sidebarLogoSlot'), document.getElementById('mobileLogoSlot')];
+      const resetBtn = document.getElementById('resetLogoBtn');
+      if (state.customLogo) {
+        const imgTag = `<img src="${state.customLogo}" alt="Zeev Nissim Logo" />`;
+        slots.forEach(s => { if (s) s.innerHTML = imgTag; });
+        if (resetBtn) resetBtn.style.display = 'inline-block';
+      } else {
+        const svgMarkup = getDefaultLogoSvg(state.theme || 'black-red');
+        slots.forEach(s => { if (s) s.innerHTML = svgMarkup; });
+        if (resetBtn) resetBtn.style.display = 'none';
+      }
+    }
+
+    function resetCustomLogo() {
+      state.customLogo = '';
+      saveState();
+      renderBrandLogos();
+      showToast('הלוגו אופס לברירת המחדל');
+    }
+
+    document.getElementById('logoFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.customLogo = ev.target.result;
+        saveState();
+        renderBrandLogos();
+        showToast('הלוגו האישי הועלה ונשמר בהצלחה');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    // =====================================================================
+    // CLASSIC INLINE SVG SAMPLE WORKOUT CARDS (100% Offline)
+    // =====================================================================
+    function makeClassicSvgCard(title, subtitle, lines) {
+      const textLines = lines.map((l, i) =>
+        `<text x="550" y="${210 + i * 44}" text-anchor="end" fill="#f5f5f7" font-family="Arial, sans-serif" font-size="21" font-weight="bold">• ${l}</text>`
+      ).join('');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420">
+        <rect width="600" height="420" fill="#0c0c0e"/>
+        <rect x="18" y="18" width="564" height="384" fill="#141418" stroke="#2a2a32" stroke-width="3"/>
+        <rect x="18" y="18" width="564" height="10" fill="#dc2626"/>
+        <text x="550" y="88" text-anchor="end" fill="#f5f5f7" font-family="David, Georgia, serif" font-size="34" font-weight="bold">${title}</text>
+        <text x="550" y="128" text-anchor="end" fill="#ef4444" font-family="Arial, sans-serif" font-size="18" font-weight="bold">${subtitle}</text>
+        <line x1="40" y1="154" x2="560" y2="154" stroke="#2a2a32" stroke-width="2"/>
+        ${textLines}
+        <text x="40" y="382" fill="#a1a1aa" font-family="Arial, sans-serif" font-size="15" font-weight="bold">ZEEV NISSIM • PERSONAL TRAINER</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    // =====================================================================
+    // STATE & LOCALSTORAGE
+    // =====================================================================
+    const STORAGE_KEY = 'zeev_nissim_black_red_v1';
+
+    const DEFAULT_DATA = {
+      theme: 'black-red',
+      customLogo: '',
+      clients: [
+        { id: 'c1', name: 'נועה כהן', phone: '052-4411223', goal: 'חיטוב ושיפור הרכב גוף', age: 29, weight: 62, notes: 'מעדיפה אימוני בוקר', status: 'פעיל', adherence: 92, workoutsThisWeek: 4 },
+        { id: 'c2', name: 'דניאל לוי', phone: '054-8877665', goal: 'עלייה במסת שריר', age: 34, weight: 79, notes: 'רגישות קלה בכתף שמאל', status: 'פעיל', adherence: 86, workoutsThisWeek: 3 },
+        { id: 'c3', name: 'מאיה אברהם', phone: '050-3322119', goal: 'סיבולת לב-ריאה וכושר כללי', age: 26, weight: 58, notes: 'מתאמנת פעמיים בשבוע בחוץ', status: 'פעיל', adherence: 78, workoutsThisWeek: 2 },
+        { id: 'c4', name: 'איתי מזרחי', phone: '053-9900441', goal: 'כוח פונקציונלי', age: 41, weight: 86, notes: 'חוזר מפגרה', status: 'בהמתנה', adherence: 64, workoutsThisWeek: 1 }
+      ],
+      plans: [
+        {
+          id: 'p1',
+          name: 'תוכנית כוח - גוף מלא (A)',
+          level: 'מתחילים-בינוני',
+          assignedTo: 'נועה כהן',
+          exercises: [
+            { name: 'סקוואט כנגד מוט', sets: 4, reps: '10', rest: '90ש׳' },
+            { name: 'לחיצת חזה משקולות', sets: 3, reps: '10-12', rest: '90ש׳' },
+            { name: 'חתירה בכבל בישיבה', sets: 3, reps: '12', rest: '60ש׳' },
+            { name: 'פלאנק יציבות', sets: 3, reps: '45ש׳', rest: '45ש׳' }
+          ]
+        },
+        {
+          id: 'p2',
+          name: 'סיבולת וכוח פונקציונלי (B)',
+          level: 'מתקדם',
+          assignedTo: 'דניאל לוי',
+          exercises: [
+            { name: 'דדליפט רומני', sets: 4, reps: '8-10', rest: '90ש׳' },
+            { name: 'מתח / משיכה מלמעלה', sets: 3, reps: '10', rest: '75ש׳' },
+            { name: 'לאנג׳ים בהליכה', sets: 3, reps: '12 לכל רגל', rest: '60ש׳' }
+          ]
+        }
+      ],
+      tabataTemplates: [
+        { id: 't1', name: 'קלאסי 20/10', prep: 10, work: 20, rest: 10, rounds: 8, sets: 1, setRest: 30, exercises: 'קפיצות כוכב\nברפיז\nסקוואט כנגד משקל גוף\nטיפוס הרים' },
+        { id: 't2', name: 'ליבה ויציבות', prep: 10, work: 30, rest: 15, rounds: 6, sets: 2, setRest: 45, exercises: 'פלאנק\nכפיפות בטן אופניים\nהרמות רגליים' }
+      ],
+      imagePlans: [
+        {
+          id: 'img1',
+          title: 'כרטיסיית כוח - פלג גוף תחתון',
+          src: makeClassicSvgCard('פלג גוף תחתון', '3 סבבים • מנוחה 60 שניות', ['סקוואט כנגד משקל גוף - 15 חזרות', 'לאנג׳ים לאחור - 12 לכל רגל', 'גשר ישבן - 20 חזרות', 'עליית תאומים - 15 חזרות'])
+        },
+        {
+          id: 'img2',
+          title: 'כרטיסיית יציבות וליבה',
+          src: makeClassicSvgCard('כוח וליבה', '20 דקות עבודה מבוקרת', ['שכיבות סמיכה - 12 חזרות', 'פלאנק סטטי - 40 שניות', 'טיפוס הרים איטי - 30 שניות', 'סופרמן לגב תחתון - 15 חזרות'])
+        }
+      ],
+      imageReports: [
+        { id: 'r1', date: '2026-12-29', clientName: 'נועה כהן', status: 'בוצע', minutes: 38, notes: 'ביצוע מדויק ושליטה טובה בקצב.' },
+        { id: 'r2', date: '2026-12-28', clientName: 'איתי מזרחי', status: 'ממתין', minutes: 0, notes: 'ממתין לדיווח אימון הערב.' }
+      ],
+      activity: [
+        { id: 'a1', date: '2026-12-30', type: 'טבטה', clientName: 'נועה כהן', text: 'השלימה טבטה 20/10 (8 סבבים)' },
+        { id: 'a2', date: '2026-12-29', type: 'תמונה', clientName: 'נועה כהן', text: 'דיווחה "בוצע" בכרטיסיית פלג גוף תחתון (38 דק׳)' },
+        { id: 'a3', date: '2026-12-28', type: 'אימון חי', clientName: 'דניאל לוי', text: 'השלים "סיבולת וכוח פונקציונלי (B)"' }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        return Object.assign(JSON.parse(JSON.stringify(DEFAULT_DATA)), JSON.parse(raw));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage save error:', e);
+      }
+    }
+
+    function todayStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // =====================================================================
+    // THEME SYSTEM (Dropdown + Outside Click + Quick Swatches)
+    // =====================================================================
+    const THEME_META = {
+      'black-red': { label: 'שחור ואדום (קלאסי)', dot: '#dc2626' },
+      'red-light': { label: 'אדום ובהיר', dot: '#b91c1c' },
+      'black-silver': { label: 'שחור וכסף', dot: '#d4d4d8' }
+    };
+
+    function applyTheme(themeId) {
+      const valid = THEME_META[themeId] ? themeId : 'black-red';
+      state.theme = valid;
+      document.body.setAttribute('data-theme', valid);
+      document.getElementById('currentThemeLabel').textContent = THEME_META[valid].label;
+      document.getElementById('currentThemeDot').style.background = THEME_META[valid].dot;
+
+      document.querySelectorAll('.theme-menu-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.setTheme === valid);
+      });
+      document.querySelectorAll('.swatch-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.setTheme === valid);
+      });
+      saveState();
+      renderBrandLogos();
+      if (typeof updateTabataUI === 'function') updateTabataUI();
+    }
+
+    const themeTrigger = document.getElementById('themeTrigger');
+    const themeMenu = document.getElementById('themeMenu');
+    const themeDropdown = document.getElementById('themeDropdown');
+
+    themeTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = themeMenu.classList.toggle('open');
+      themeTrigger.setAttribute('aria-expanded', isOpen);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!themeDropdown.contains(e.target)) {
+        themeMenu.classList.remove('open');
+        themeTrigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.querySelectorAll('[data-set-theme]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyTheme(btn.dataset.setTheme);
+        themeMenu.classList.remove('open');
+        themeTrigger.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // =====================================================================
+    // NAVIGATION
+    // =====================================================================
+    const VIEW_TITLES = {
+      dashboard: 'לוח בקרה',
+      clients: 'לקוחות',
+      plans: 'תוכניות אימון ושעון טבטה',
+      images: 'תוכניות מתמונה',
+      live: 'מעקב אימון חי',
+      stats: 'סטטיסטיקות והתקדמות'
+    };
+
+    function switchView(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + viewId);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
+      document.getElementById('pageTitle').textContent = VIEW_TITLES[viewId] || 'לוח בקרה';
+      document.getElementById('sidebar').classList.remove('open');
+      renderAll();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    document.getElementById('menuToggle').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.toggle('open');
+    });
+
+    function openTabataQuick() {
+      switchView('plans');
+      switchPlanSubtab('tabata');
+    }
+
+    function switchPlanSubtab(tab) {
+      document.getElementById('subtabPlans').classList.toggle('active', tab === 'list');
+      document.getElementById('subtabTabata').classList.toggle('active', tab === 'tabata');
+      document.getElementById('plansListPanel').style.display = tab === 'list' ? 'block' : 'none';
+      document.getElementById('plansTabataPanel').style.display = tab === 'tabata' ? 'block' : 'none';
+    }
+
+    // =====================================================================
+    // WEB AUDIO API BEEP SOUNDS
+    // =====================================================================
+    let audioCtx = null;
+    let tabataMuted = false;
+
+    function playBeep(freq = 720, duration = 0.12) {
+      if (tabataMuted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.value = 0.1;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        setTimeout(() => osc.stop(), duration * 1000);
+      } catch (e) {}
+    }
+
+    function toggleTabataMute() {
+      tabataMuted = !tabataMuted;
+      document.getElementById('tabataMuteBtn').textContent = tabataMuted ? 'צלילים: מושתק' : 'צלילים: פעיל';
+    }
+
+    // =====================================================================
+    // RENDER ALL VIEWS
+    // =====================================================================
+    function renderAll() {
+      renderDashboard();
+      renderClients();
+      renderPlans();
+      renderTabataTemplates();
+      renderImagePlans();
+      renderSelectOptions();
+      renderLiveExercises();
+      renderStats();
+    }
+
+    function renderDashboard() {
+      const activeCount = state.clients.filter(c => c.status === 'פעיל').length;
+      const workoutsWeek = state.clients.reduce((s, c) => s + (c.workoutsThisWeek || 0), 0);
+      const completion = state.clients.length ? Math.round(state.clients.reduce((s, c) => s + (c.adherence || 0), 0) / state.clients.length) : 0;
+      const pending = state.imageReports.filter(r => r.status === 'ממתין').length;
+
+      document.getElementById('kpiActiveClients').textContent = activeCount;
+      document.getElementById('kpiWorkoutsWeek').textContent = workoutsWeek;
+      document.getElementById('kpiCompletion').textContent = completion + '%';
+      document.getElementById('kpiPendingReports').textContent = pending;
+
+      document.getElementById('recentActivityList').innerHTML = state.activity.slice(0, 6).map(a => `
+        <div class="list-item">
+          <div>
+            <strong>${a.clientName}</strong>
+            <div class="text-muted">${a.text}</div>
+          </div>
+          <div style="text-align:left;">
+            <span class="badge badge-neutral">${a.type}</span>
+            <div class="text-muted mt-2">${a.date}</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('recentImageReportsList').innerHTML = state.imageReports.slice(0, 5).map(r => {
+        const cls = r.status === 'בוצע' ? 'badge-success' : (r.status === 'לא בוצע' ? 'badge-danger' : 'badge-warning');
+        return `
+          <div class="list-item">
+            <div>
+              <strong>${r.clientName}</strong>
+              <div class="text-muted">${r.notes || 'ללא הערות'} (${r.minutes} דק׳)</div>
+            </div>
+            <span class="badge ${cls}">${r.status}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderClients() {
+      const q = (document.getElementById('clientSearch').value || '').trim().toLowerCase();
+      const filtered = state.clients.filter(c =>
+        c.name.toLowerCase().includes(q) || (c.goal || '').toLowerCase().includes(q)
+      );
+      document.getElementById('clientsTableBody').innerHTML = filtered.map(c => `
+        <tr>
+          <td><strong>${c.name}</strong></td>
+          <td>${c.phone}</td>
+          <td>${c.goal}</td>
+          <td>${c.age || '-'} / ${c.weight || '-'} ק״ג</td>
+          <td><span class="badge badge-neutral">${c.adherence}%</span></td>
+          <td><span class="badge ${c.status === 'פעיל' ? 'badge-success' : 'badge-warning'}">${c.status}</span></td>
+          <td><button class="btn btn-ghost btn-sm" onclick="openClientProfile('${c.id}')">פרופיל</button></td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('clientSearch').addEventListener('input', renderClients);
+
+    function renderPlans() {
+      document.getElementById('plansGrid').innerHTML = state.plans.map(p => `
+        <div class="card">
+          <div class="flex items-center justify-between mb-2">
+            <strong class="serif-heading" style="font-size:1.05rem;">${p.name}</strong>
+            <span class="badge badge-neutral">${p.level}</span>
+          </div>
+          ${p.assignedTo ? `<div class="text-muted mb-2">משויך אל: <strong>${p.assignedTo}</strong></div>` : ''}
+          <div class="list-stack mt-2 mb-3">
+            ${p.exercises.map(ex => `
+              <div class="list-item" style="padding:8px 12px;">
+                <span>${ex.name}</span>
+                <span class="text-muted">${ex.sets}×${ex.reps} • מנוחה ${ex.rest}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="flex gap-2">
+            <button class="btn btn-primary btn-sm" onclick="launchLiveWithPlan('${p.id}')">הפעל באימון חי</button>
+            <button class="btn btn-ghost btn-sm" onclick="openEditPlanModal('${p.id}')">עריכה</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSelectOptions() {
+      const cOpts = state.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      const pOpts = state.plans.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+      document.getElementById('imgReportClient').innerHTML = cOpts;
+      document.getElementById('liveClientSelect').innerHTML = cOpts;
+      document.getElementById('livePlanSelect').innerHTML = pOpts;
+    }
+
+    // =====================================================================
+    // MODALS
+    // =====================================================================
+    function openModal(html) {
+      document.getElementById('modalBox').innerHTML = html;
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+    }
+
+    function openAddClientModal() {
+      openModal(`
+        <div class="section-header"><div class="section-title serif-heading">הוספת לקוח חדש</div></div>
+        <div class="grid grid-2 mb-3">
+          <div><label class="label">שם מלא</label><input id="mcName" class="input" placeholder="לדוגמה: עומר גולן"/></div>
+          <div><label class="label">טלפון</label><input id="mcPhone" class="input" placeholder="050-0000000"/></div>
+        </div>
+        <div class="mb-3"><label class="label">מטרת אימון</label><input id="mcGoal" class="input" placeholder="חיטוב / מסה / כושר כללי"/></div>
+        <div class="grid grid-2 mb-3">
+          <div><label class="label">גיל</label><input id="mcAge" type="number" class="input" placeholder="30"/></div>
+          <div><label class="label">משקל (ק״ג)</label><input id="mcWeight" type="number" class="input" placeholder="72"/></div>
+        </div>
+        <div class="mb-3"><label class="label">הערות</label><textarea id="mcNotes" class="textarea" rows="2"></textarea></div>
+        <div class="flex gap-2">
+          <button class="btn btn-primary" onclick="saveNewClient()">שמור לקוח</button>
+          <button class="btn btn-ghost" onclick="closeModal()">ביטול</button>
+        </div>
+      `);
+    }
+
+    function saveNewClient() {
+      const name = document.getElementById('mcName').value.trim();
+      if (!name) return showToast('נא להזין שם לקוח');
+      state.clients.unshift({
+        id: 'c' + Date.now(),
+        name,
+        phone: document.getElementById('mcPhone').value.trim() || '-',
+        goal: document.getElementById('mcGoal').value.trim() || 'כושר כללי',
+        age: Number(document.getElementById('mcAge').value) || '-',
+        weight: Number(document.getElementById('mcWeight').value) || '-',
+        notes: document.getElementById('mcNotes').value.trim(),
+        status: 'פעיל',
+        adherence: 85,
+        workoutsThisWeek: 0
+      });
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('הלקוח נוסף בהצלחה');
+    }
+
+    function openClientProfile(clientId) {
+      const c = state.clients.find(x => x.id === clientId);
+      if (!c) return;
+      const hist = state.activity.filter(a => a.clientName === c.name);
+      const reps = state.imageReports.filter(r => r.clientName === c.name);
+      openModal(`
+        <div class="section-header">
+          <div class="section-title serif-heading">${c.name}</div>
+          <span class="badge ${c.status === 'פעיל' ? 'badge-success' : 'badge-warning'}">${c.status}</span>
+        </div>
+        <div class="text-muted mb-2">טלפון: ${c.phone} • גיל: ${c.age || '-'} • משקל: ${c.weight || '-'} ק״ג</div>
+        <div class="text-muted mb-2">מטרה: <strong>${c.goal}</strong></div>
+        ${c.notes ? `<div class="text-muted mb-3">הערות: ${c.notes}</div>` : ''}
+        <div class="label mt-3">היסטוריית אימונים וטבטה</div>
+        <div class="list-stack mb-3">
+          ${hist.length ? hist.map(h => `<div class="list-item"><span>${h.text}</span><span class="text-muted">${h.date}</span></div>`).join('') : '<div class="text-muted">אין היסטוריה מתועדת</div>'}
+        </div>
+        <div class="label">דיווחי תוכניות מתמונה</div>
+        <div class="list-stack mb-3">
+          ${reps.length ? reps.map(r => `<div class="list-item"><span>${r.status} • ${r.minutes} דק׳ • ${r.notes || '-'}</span><span class="text-muted">${r.date}</span></div>`).join('') : '<div class="text-muted">אין דיווחי תמונה</div>'}
+        </div>
+        <button class="btn btn-ghost" onclick="closeModal()">סגור</button>
+      `);
+    }
+
+    function openAddPlanModal() {
+      const cOpts = `<option value="">ללא שיוך</option>` + state.clients.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+      openModal(`
+        <div class="section-header"><div class="section-title serif-heading">יצירת תוכנית אימון חדשה</div></div>
+        <div class="mb-3"><label class="label">שם התוכנית</label><input id="mpName" class="input" placeholder="אימון כוח A"/></div>
+        <div class="grid grid-2 mb-3">
+          <div><label class="label">רמה</label><input id="mpLevel" class="input" value="בינוני"/></div>
+          <div><label class="label">שיוך ללקוח</label><select id="mpClient" class="select">${cOpts}</select></div>
+        </div>
+        <div class="mb-3"><label class="label">תרגילים (תרגיל בכל שורה: שם | סטים | חזרות | מנוחה)</label>
+          <textarea id="mpEx" class="textarea" rows="4">סקוואט | 4 | 10 | 90ש׳
+לחיצת חזה | 3 | 12 | 60ש׳</textarea>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-primary" onclick="savePlan()">שמור תוכנית</button>
+          <button class="btn btn-ghost" onclick="closeModal()">ביטול</button>
+        </div>
+      `);
+    }
+
+    function openEditPlanModal(planId) {
+      const p = state.plans.find(x => x.id === planId);
+      if (!p) return;
+      const cOpts = `<option value="">ללא שיוך</option>` + state.clients.map(c => `<option value="${c.name}" ${c.name===p.assignedTo?'selected':''}>${c.name}</option>`).join('');
+      const exText = p.exercises.map(e => `${e.name} | ${e.sets} | ${e.reps} | ${e.rest}`).join('\n');
+      openModal(`
+        <div class="section-header"><div class="section-title serif-heading">עריכת תוכנית אימון</div></div>
+        <div class="mb-3"><label class="label">שם התוכנית</label><input id="mpName" class="input" value="${p.name}"/></div>
+        <div class="grid grid-2 mb-3">
+          <div><label class="label">רמה</label><input id="mpLevel" class="input" value="${p.level}"/></div>
+          <div><label class="label">שיוך ללקוח</label><select id="mpClient" class="select">${cOpts}</select></div>
+        </div>
+        <div class="mb-3"><label class="label">תרגילים (שם | סטים | חזרות | מנוחה)</label><textarea id="mpEx" class="textarea" rows="4">${exText}</textarea></div>
+        <div class="flex gap-2">
+          <button class="btn btn-primary" onclick="savePlan('${p.id}')">עדכן תוכנית</button>
+          <button class="btn btn-ghost" onclick="closeModal()">ביטול</button>
+        </div>
+      `);
+    }
+
+    function savePlan(editId) {
+      const name = document.getElementById('mpName').value.trim();
+      if (!name) return showToast('נא להזין שם תוכנית');
+      const exercises = document.getElementById('mpEx').value.split('\n').map(l => l.trim()).filter(Boolean).map(line => {
+        const parts = line.split('|').map(s => s.trim());
+        return { name: parts[0] || 'תרגיל', sets: Number(parts[1]) || 3, reps: parts[2] || '10', rest: parts[3] || '60ש׳' };
+      });
+      const payload = {
+        id: editId || ('p' + Date.now()),
+        name,
+        level: document.getElementById('mpLevel').value.trim() || 'כללי',
+        assignedTo: document.getElementById('mpClient').value,
+        exercises
+      };
+      if (editId) {
+        state.plans = state.plans.map(p => p.id === editId ? payload : p);
+      } else {
+        state.plans.unshift(payload);
+      }
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('התוכנית נשמרה');
+    }
+
+    // =====================================================================
+    // TABATA TIMER LOGIC
+    // =====================================================================
+    let tbTimer = null, tbRunning = false, tbPhase = 'prep', tbRemaining = 10, tbPhaseTotal = 10, tbRound = 1, tbSet = 1;
+    const RING_CIRC = 2 * Math.PI * 96;
+
+    function getTbConfig() {
+      const ex = document.getElementById('tbExercises').value.split('\n').map(s => s.trim()).filter(Boolean);
+      return {
+        prep: Math.max(0, Number(document.getElementById('tbPrep').value) || 0),
+        work: Math.max(1, Number(document.getElementById('tbWork').value) || 20),
+        rest: Math.max(0, Number(document.getElementById('tbRest').value) || 0),
+        rounds: Math.max(1, Number(document.getElementById('tbRounds').value) || 8),
+        sets: Math.max(1, Number(document.getElementById('tbSets').value) || 1),
+        setRest: Math.max(0, Number(document.getElementById('tbSetRest').value) || 0),
+        exercises: ex.length ? ex : ['תרגיל חופשי']
+      };
+    }
+
+    function applyTabataPreset(prep, work, rest, rounds, sets, setRest) {
+      document.getElementById('tbPrep').value = prep;
+      document.getElementById('tbWork').value = work;
+      document.getElementById('tbRest').value = rest;
+      document.getElementById('tbRounds').value = rounds;
+      document.getElementById('tbSets').value = sets;
+      document.getElementById('tbSetRest').value = setRest;
+      resetTabata();
+      showToast('הפריסט נטען');
+    }
+
+    function updateTabataUI() {
+      const cfg = getTbConfig();
+      const labels = { prep: 'הכנה', work: 'עבודה', rest: 'מנוחה', setRest: 'מנוחה בין סטים', done: 'סיום' };
+      const colors = { prep: '#f59e0b', work: '#dc2626', rest: '#71717a', setRest: '#991b1b', done: '#22c55e' };
+      if (state.theme === 'black-silver' && tbPhase === 'work') colors.work = '#d4d4d8';
+
+      document.getElementById('tabataPhaseLabel').textContent = labels[tbPhase] || 'הכנה';
+      document.getElementById('tabataPhaseLabel').style.color = colors[tbPhase];
+      document.getElementById('tabataTimeDisplay').textContent = tbRemaining;
+      document.getElementById('tabataRoundMeta').textContent = `סט ${tbSet}/${cfg.sets} • סבב ${tbRound}/${cfg.rounds}`;
+      const exName = cfg.exercises[(tbRound - 1) % cfg.exercises.length];
+      document.getElementById('tabataCurrentExercise').textContent = tbPhase === 'done' ? 'הסשן הושלם בהצלחה' : `תרגיל נוכחי: ${exName}`;
+      document.getElementById('tabataStatusBadge').textContent = tbRunning ? 'פועל' : (tbPhase === 'done' ? 'הושלם' : 'מוכן / מושהה');
+
+      const circle = document.getElementById('tabataProgressCircle');
+      circle.style.strokeDashoffset = RING_CIRC * (1 - (tbPhaseTotal > 0 ? Math.max(0, tbRemaining / tbPhaseTotal) : 0));
+      circle.style.stroke = colors[tbPhase];
+    }
+
+    function resetTabata() {
+      clearInterval(tbTimer);
+      tbRunning = false;
+      const cfg = getTbConfig();
+      tbRound = 1; tbSet = 1;
+      if (cfg.prep > 0) { tbPhase = 'prep'; tbRemaining = cfg.prep; tbPhaseTotal = cfg.prep; }
+      else { tbPhase = 'work'; tbRemaining = cfg.work; tbPhaseTotal = cfg.work; }
+      document.getElementById('tabataStartBtn').textContent = 'התחל';
+      updateTabataUI();
+    }
+
+    function startPauseTabata() {
+      if (tbPhase === 'done') resetTabata();
+      tbRunning = !tbRunning;
+      document.getElementById('tabataStartBtn').textContent = tbRunning ? 'השהה' : 'המשך';
+      if (tbRunning) {
+        playBeep(660, 0.12);
+        tbTimer = setInterval(tickTabata, 1000);
+      } else {
+        clearInterval(tbTimer);
+      }
+      updateTabataUI();
+    }
+
+    function tickTabata() {
+      const cfg = getTbConfig();
+      tbRemaining -= 1;
+      if (tbRemaining > 0 && tbRemaining <= 3) playBeep(520, 0.08);
+      if (tbRemaining <= 0) {
+        if (tbPhase === 'prep') {
+          tbPhase = 'work'; tbRemaining = cfg.work; tbPhaseTotal = cfg.work; playBeep(880, 0.2);
+        } else if (tbPhase === 'work') {
+          if (tbRound < cfg.rounds) {
+            if (cfg.rest > 0) { tbPhase = 'rest'; tbRemaining = cfg.rest; tbPhaseTotal = cfg.rest; playBeep(400, 0.18); }
+            else { tbRound++; tbPhase = 'work'; tbRemaining = cfg.work; tbPhaseTotal = cfg.work; playBeep(880, 0.2); }
+          } else if (tbSet < cfg.sets) {
+            if (cfg.setRest > 0) { tbPhase = 'setRest'; tbRemaining = cfg.setRest; tbPhaseTotal = cfg.setRest; playBeep(360, 0.22); }
+            else { tbSet++; tbRound = 1; tbPhase = 'work'; tbRemaining = cfg.work; tbPhaseTotal = cfg.work; playBeep(880, 0.2); }
+          } else {
+            tbPhase = 'done'; tbRemaining = 0; tbPhaseTotal = 1; tbRunning = false;
+            clearInterval(tbTimer);
+            document.getElementById('tabataStartBtn').textContent = 'התחל מחדש';
+            playBeep(980, 0.3);
+          }
+        } else if (tbPhase === 'rest') {
+          tbRound++; tbPhase = 'work'; tbRemaining = cfg.work; tbPhaseTotal = cfg.work; playBeep(880, 0.2);
+        } else if (tbPhase === 'setRest') {
+          tbSet++; tbRound = 1; tbPhase = 'work'; tbRemaining = cfg.work; tbPhaseTotal = cfg.work; playBeep(880, 0.2);
+        }
+      }
+      updateTabataUI();
+    }
+
+    function saveTabataTemplate() {
+      const name = document.getElementById('tbTemplateName').value.trim();
+      if (!name) return showToast('נא להזין שם לתבנית');
+      state.tabataTemplates.unshift({
+        id: 't' + Date.now(), name,
+        prep: Number(document.getElementById('tbPrep').value) || 0,
+        work: Number(document.getElementById('tbWork').value) || 20,
+        rest: Number(document.getElementById('tbRest').value) || 10,
+        rounds: Number(document.getElementById('tbRounds').value) || 8,
+        sets: Number(document.getElementById('tbSets').value) || 1,
+        setRest: Number(document.getElementById('tbSetRest').value) || 30,
+        exercises: document.getElementById('tbExercises').value
+      });
+      document.getElementById('tbTemplateName').value = '';
+      saveState(); renderTabataTemplates(); showToast('התבנית נשמרה');
+    }
+
+    function renderTabataTemplates() {
+      document.getElementById('tabataTemplatesList').innerHTML = state.tabataTemplates.map(t => `
+        <div class="list-item">
+          <div>
+            <strong>${t.name}</strong>
+            <div class="text-muted">${t.work}/${t.rest} שנ׳ • ${t.rounds} סבבים × ${t.sets} סטים</div>
+          </div>
+          <div class="flex gap-2">
+            <button class="btn btn-accent btn-sm" onclick="loadTabataTemplate('${t.id}')">טען</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteTabataTemplate('${t.id}')">מחק</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadTabataTemplate(id) {
+      const t = state.tabataTemplates.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('tbExercises').value = t.exercises || '';
+      applyTabataPreset(t.prep, t.work, t.rest, t.rounds, t.sets, t.setRest);
+    }
+
+    function deleteTabataTemplate(id) {
+      state.tabataTemplates = state.tabataTemplates.filter(x => x.id !== id);
+      saveState(); renderTabataTemplates();
+    }
+
+    function openLogTabataModal() {
+      const opts = state.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      openModal(`
+        <div class="section-header"><div class="section-title serif-heading">רישום ביצוע טבטה ללקוח</div></div>
+        <div class="mb-3"><label class="label">בחר לקוח</label><select id="ltClient" class="select">${opts}</select></div>
+        <div class="flex gap-2">
+          <button class="btn btn-primary" onclick="confirmLogTabata()">רשום ביצוע</button>
+          <button class="btn btn-ghost" onclick="closeModal()">ביטול</button>
+        </div>
+      `);
+    }
+
+    function confirmLogTabata() {
+      const client = state.clients.find(c => c.id === document.getElementById('ltClient').value);
+      if (!client) return;
+      const cfg = getTbConfig();
+      client.workoutsThisWeek = (client.workoutsThisWeek || 0) + 1;
+      state.activity.unshift({
+        id: 'a' + Date.now(), date: todayStr(), type: 'טבטה', clientName: client.name,
+        text: `השלים טבטה ${cfg.work}/${cfg.rest} (${cfg.rounds} סבבים × ${cfg.sets} סטים)`
+      });
+      saveState(); closeModal(); renderAll(); showToast('הביצוע נרשם להיסטוריית הלקוח');
+    }
+
+    // =====================================================================
+    // IMAGE PLANS & STOPWATCH
+    // =====================================================================
+    function addImagePlan() {
+      const title = document.getElementById('imgPlanTitle').value.trim() || 'תוכנית מתמונה';
+      const fileInput = document.getElementById('imgPlanFile');
+      const urlInput = document.getElementById('imgPlanUrl').value.trim();
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          state.imagePlans.unshift({ id: 'img' + Date.now(), title, src: e.target.result });
+          saveState();
+          document.getElementById('imgPlanTitle').value = '';
+          fileInput.value = '';
+          renderImagePlans();
+          showToast('תמונת האימון הועלתה');
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      } else if (urlInput) {
+        state.imagePlans.unshift({ id: 'img' + Date.now(), title, src: urlInput });
+        saveState();
+        document.getElementById('imgPlanTitle').value = '';
+        document.getElementById('imgPlanUrl').value = '';
+        renderImagePlans();
+        showToast('תוכנית התמונה נוספה');
+      } else {
+        showToast('נא לבחור קובץ תמונה או להדביק קישור');
+      }
+    }
+
+    function renderImagePlans() {
+      document.getElementById('imagePlansGrid').innerHTML = state.imagePlans.map(p => `
+        <div class="card" style="padding:12px;">
+          <img src="${p.src}" alt="${p.title}" class="img-plan-thumb" onclick="openLightbox('${p.id}')" />
+          <div class="mt-2" style="font-weight:700;font-size:0.88rem;">${p.title}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('imageReportsTableBody').innerHTML = state.imageReports.map(r => {
+        const cls = r.status === 'בוצע' ? 'badge-success' : (r.status === 'לא בוצע' ? 'badge-danger' : 'badge-warning');
+        return `
+          <tr>
+            <td>${r.date}</td>
+            <td><strong>${r.clientName}</strong></td>
+            <td><span class="badge ${cls}">${r.status}</span></td>
+            <td>${r.minutes} דק׳</td>
+            <td>${r.notes || '-'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openLightbox(id) {
+      const p = state.imagePlans.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('lightboxImg').src = p.src;
+      document.getElementById('lightboxOverlay').classList.add('open');
+    }
+
+    let swSeconds = 0, swTimer = null;
+    function toggleStopwatch() {
+      if (swTimer) {
+        clearInterval(swTimer); swTimer = null;
+        document.getElementById('stopwatchBtn').textContent = 'המשך';
+      } else {
+        swTimer = setInterval(() => {
+          swSeconds++;
+          document.getElementById('stopwatchDisplay').textContent =
+            `${String(Math.floor(swSeconds / 60)).padStart(2, '0')}:${String(swSeconds % 60).padStart(2, '0')}`;
+        }, 1000);
+        document.getElementById('stopwatchBtn').textContent = 'עצור';
+      }
+    }
+    function resetStopwatch() {
+      clearInterval(swTimer); swTimer = null; swSeconds = 0;
+      document.getElementById('stopwatchDisplay').textContent = '00:00';
+      document.getElementById('stopwatchBtn').textContent = 'התחל';
+    }
+    function applyStopwatchToMinutes() {
+      const mins = Math.max(1, Math.round(swSeconds / 60));
+      document.getElementById('imgReportMinutes').value = mins;
+      showToast(`הוחלו ${mins} דקות מהסטופר`);
+    }
+
+    function saveImageReport() {
+      const client = state.clients.find(c => c.id === document.getElementById('imgReportClient').value);
+      if (!client) return;
+      const status = document.getElementById('imgReportStatus').value;
+      const minutes = Number(document.getElementById('imgReportMinutes').value) || 0;
+      const notes = document.getElementById('imgReportNotes').value.trim();
+      state.imageReports.unshift({ id: 'r' + Date.now(), date: todayStr(), clientName: client.name, status, minutes, notes });
+      state.activity.unshift({ id: 'a' + Date.now(), date: todayStr(), type: 'תמונה', clientName: client.name, text: `דיווח "${status}" בתוכנית מתמונה (${minutes} דק׳)` });
+      if (status === 'בוצע') client.workoutsThisWeek = (client.workoutsThisWeek || 0) + 1;
+      document.getElementById('imgReportNotes').value = '';
+      saveState(); renderAll(); showToast('הדיווח נשמר');
+    }
+
+    // =====================================================================
+    // LIVE WORKOUT TRACKER & REST TIMER
+    // =====================================================================
+    function launchLiveWithPlan(planId) {
+      switchView('live');
+      document.getElementById('livePlanSelect').value = planId;
+      renderLiveExercises();
+    }
+
+    function renderLiveExercises() {
+      const plan = state.plans.find(p => p.id === document.getElementById('livePlanSelect').value) || state.plans[0];
+      const container = document.getElementById('liveExercisesList');
+      if (!plan) { container.innerHTML = ''; return; }
+      container.innerHTML = plan.exercises.map(ex => `
+        <div class="list-item flex-wrap" style="align-items:flex-start;">
+          <div>
+            <strong>${ex.name}</strong>
+            <div class="text-muted">${ex.sets} סטים × ${ex.reps} • מנוחה ${ex.rest}</div>
+          </div>
+          <div class="flex gap-2 flex-wrap">
+            ${Array.from({ length: ex.sets }).map((_, s) => `
+              <div style="display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);padding:5px 8px;border-radius:6px;font-size:0.78rem;">
+                <input type="checkbox" onchange="if(this.checked) playBeep(760, 0.08);" />
+                <span>סט ${s + 1}</span>
+                <input type="number" placeholder="ק״ג" class="input" style="width:54px;padding:3px 5px;font-size:0.76rem;" />
+                <input type="number" placeholder="חז׳" class="input" style="width:48px;padding:3px 5px;font-size:0.76rem;" />
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    let restInterval = null, restRemaining = 0, restPaused = false;
+    function updateRestDisplay() {
+      document.getElementById('restTimerDisplay').textContent =
+        `${String(Math.floor(restRemaining / 60)).padStart(2, '0')}:${String(restRemaining % 60).padStart(2, '0')}`;
+    }
+    function startRestTimer(seconds) {
+      clearInterval(restInterval);
+      restRemaining = seconds;
+      restPaused = false;
+      document.getElementById('restPauseBtn').textContent = 'השהה';
+      updateRestDisplay();
+      restInterval = setInterval(() => {
+        if (restPaused) return;
+        restRemaining--;
+        if (restRemaining <= 0) {
+          clearInterval(restInterval);
+          restRemaining = 0;
+          updateRestDisplay();
+          playBeep(920, 0.25);
+          showToast('זמן המנוחה הסתיים');
+        } else {
+          updateRestDisplay();
+        }
+      }, 1000);
+    }
+    function togglePauseRestTimer() {
+      restPaused = !restPaused;
+      document.getElementById('restPauseBtn').textContent = restPaused ? 'המשך' : 'השהה';
+    }
+    function resetRestTimer() {
+      clearInterval(restInterval);
+      restRemaining = 0;
+      restPaused = false;
+      document.getElementById('restPauseBtn').textContent = 'השהה';
+      updateRestDisplay();
+    }
+
+    function finishLiveWorkout() {
+      const client = state.clients.find(c => c.id === document.getElementById('liveClientSelect').value);
+      const plan = state.plans.find(p => p.id === document.getElementById('livePlanSelect').value);
+      if (!client || !plan) return;
+      client.workoutsThisWeek = (client.workoutsThisWeek || 0) + 1;
+      state.activity.unshift({ id: 'a' + Date.now(), date: todayStr(), type: 'אימון חי', clientName: client.name, text: `השלים "${plan.name}"` });
+      saveState(); renderAll(); showToast('האימון החי נשמר להיסטוריית הלקוח');
+    }
+
+    // =====================================================================
+    // CLASSIC INLINE SVG CHARTS
+    // =====================================================================
+    function renderBarSvg(containerId, items, color, suffix) {
+      const el = document.getElementById(containerId);
+      const maxVal = Math.max(1, ...items.map(i => i.value));
+      const rows = items.map((item, idx) => {
+        const y = 18 + idx * 44;
+        const barW = Math.round((item.value / maxVal) * 260);
+        return `
+          <text x="480" y="${y + 18}" text-anchor="end" fill="var(--text)" font-size="13" font-weight="600">${item.label}</text>
+          <rect x="80" y="${y + 5}" width="270" height="18" rx="3" fill="var(--bg)" stroke="var(--border)"/>
+          <rect x="80" y="${y + 5}" width="${barW}" height="18" rx="3" fill="${color}"/>
+          <text x="68" y="${y + 18}" text-anchor="end" fill="var(--text-muted)" font-size="13" font-weight="600">${item.value}${suffix}</text>
+        `;
+      }).join('');
+      el.innerHTML = `<svg viewBox="0 0 500 ${Math.max(130, items.length * 44 + 28)}" width="100%">${rows}</svg>`;
+    }
+
+    function renderStats() {
+      renderBarSvg('svgBarWorkouts', state.clients.map(c => ({ label: c.name, value: c.workoutsThisWeek || 0 })), 'var(--primary)', '');
+      renderBarSvg('svgBarAdherence', state.clients.map(c => ({ label: c.name, value: c.adherence || 0 })), 'var(--accent)', '%');
+    }
+
+    // INIT
+    applyTheme(state.theme || 'black-red');
+    renderBrandLogos();
+    resetTabata();
+    renderAll();
+  </script>
+</body>
+</html>
