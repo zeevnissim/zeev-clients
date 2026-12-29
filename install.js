@@ -37,7 +37,7 @@
   var btn = document.createElement('button');
   btn.id = 'installAppBtn';
   btn.textContent = '📱 שמור כאפליקציה במסך הבית';
-  btn.style.cssText = 'width:auto;position:fixed;bottom:16px;inset-inline-end:16px;z-index:9999;padding:12px 16px;border-radius:999px;border:0;background:#dc2626;color:#fff;font-weight:bold;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:Arial,sans-serif';
+  btn.style.cssText = 'width:auto;position:fixed;bottom:' + (isReport ? 76 : 16) + 'px;inset-inline-end:16px;z-index:9999;padding:12px 16px;border-radius:999px;border:0;background:#dc2626;color:#fff;font-weight:bold;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);font-family:Arial,sans-serif';
   var help = document.createElement('div');
   help.id = 'installHelp';
   help.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(2,6,23,.85);z-index:10000;align-items:center;justify-content:center;padding:16px';
