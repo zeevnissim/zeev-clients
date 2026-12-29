@@ -79,8 +79,8 @@
         } catch (e) {}
         try { currentId = null; } catch (e) {}
         closeModal();
-        var detail = document.getElementById('detail'); if (detail) detail.style.display = 'none';
-        var home = document.getElementById('home'); if (home) home.style.display = '';
+        try { if (typeof back === 'function') back(); } catch (e) {} var detail = document.getElementById('detail'); if (detail) { detail.classList.add('hidden'); detail.style.display = 'none'; }
+        var home = document.getElementById('home'); if (home) { home.classList.remove('hidden'); home.style.display = ''; }
         try { if (typeof render === 'function') render(); } catch (e) {}
         try { if (typeof syncNow === 'function') syncNow(); } catch (e) {}
         alert('הלקוח ' + name + ' נמחק לצמיתות מהשרת ומהמסד, כולל דיווחים, תוכנית והודעות.');
