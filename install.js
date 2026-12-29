@@ -1,6 +1,6 @@
 // Save-as-app (PWA) install button - Android Chrome + iPhone Safari
 (function () {
-  var isReport = location.pathname.indexOf('/report/') === 0;
+  if (window.__installAppLoaded) return; window.__installAppLoaded = true; var isReport = location.pathname.indexOf('/report/') === 0;
   var appTitle = isReport ? 'הדיווח שלי' : 'מעקב מתאמנים';
   // iPhone / iPad home-screen tags (also set statically on the coach page).
   // Injected here too so trainee report pages get them: the saved app
