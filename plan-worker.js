@@ -105,7 +105,7 @@ const GYM_SCRIPT = `<script>(function(){ var stok=decodeURIComponent(location.pa
     if ((path.startsWith('/report/') || path.startsWith('/t/')) && res.ok &&
         (res.headers.get('Content-Type') || '').includes('text/html')) {
       let html = await res.text();
-      html = html.replace('</body>', TRAINEE_SCRIPT + GYM_SCRIPT + '</body>');
+      html = html.replace('</body>', TRAINEE_SCRIPT + '</body>');
       const headers = new Headers(res.headers);
       headers.delete('Content-Length');
       return new Response(html, { status: res.status, headers });
