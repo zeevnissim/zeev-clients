@@ -73,9 +73,9 @@ export default{async fetch(req,env){
    if(path==='/api/me/workouts'&&req.method==='POST'){
     const b=await req.json();
     const cardio=pick(b.cardio,['בוצע','לא בוצע']),strength=pick(b.strength,['בוצע','לא בוצע']),stretch=pick(b.stretch,['בוצע','לא בוצע']),posture=pick(b.posture,['בוצע','לא בוצע']),swimming=pick(b.swimming,['בוצע','לא בוצע']);
-    if(!cardio&&!strength&&!stretch&&!posture)return json({error:'יש למלא לפחות חלק אחד בדיווח'},400);
+    if(!cardio&&!strength&&!stretch&&!posture&&!swimming)return json({error:'יש למלא לפחות חלק אחד בדיווח'},400);
     const parts=[];
-    if(cardio)parts.push('אירובי: '+cardio+(num(b.speed)!=null?' מהירות '+num(b.speed):'')+(num(b.distance)!=null?' מרחק '+num(b.distance)+' מטר':'')+(num(b.incline)!=null?' שיפוע '+num(b.incline):'')+(num(b.duration)!=null?' זמן '+num(b.duration)+' דק׳':''));
+    if(cardio)parts.push('ריצה/הליכה: '+cardio+(num(b.speed)!=null?' מהירות '+num(b.speed):'')+(num(b.distance)!=null?' מרחק '+num(b.distance)+' מטר':'')+(num(b.incline)!=null?' שיפוע '+num(b.incline):'')+(num(b.duration)!=null?' זמן '+num(b.duration)+' דק׳':''));
     if(strength)parts.push('כוח: '+strength);if(stretch)parts.push('מתיחות: '+stretch);if(posture)parts.push('יציבה: '+posture);if(swimming)parts.push('שחייה: '+swimming);
     await env.DB.prepare('INSERT INTO workouts (id,client_id,date,type,notes,source,cardio,speed,incline,duration,distance,strength,stretch,posture,swimming) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(uid(),c.id,new Date().toISOString().slice(0,10),'דיווח ביצוע',parts.join(' | '),'trainee',cardio,num(b.speed),num(b.incline),num(b.duration),num(b.distance),strength,stretch,posture,swimming).run();
     return json({ok:true});
