@@ -58,7 +58,7 @@ function render(d){
 }
 function noteVal(n){var e=document.getElementById('note-'+n);return e?e.value.trim():''}function sendReport(){var sb=document.querySelector('button[onclick="sendReport()"]');if(sb){if(sb.disabled)return;sb.disabled=true;setTimeout(function(){if(sb&&document.body.contains(sb))sb.disabled=false;},3000);}var b={strength:chosen('strength'),posture:chosen('posture'),stretch:chosen('stretch'),cardio:chosen('cardio'),swimming:chosen('swimming'),strengthNote:noteVal('strength'),postureNote:noteVal('posture'),stretchNote:noteVal('stretch'),cardioNote:noteVal('cardio'),swimmingNote:noteVal('swimming')};api('/api/me/workouts',{method:'POST',body:JSON.stringify(b)}).then(function(){alert('הדיווח נשלח למאמן ✅');load()}).catch(function(e){alert(e.message)})}
 load();
-</script><script src="https://zeev-clients.vercel.app/install.js?v=20261227" defer></script></body></html>`;
+</script><script src="https://zeev-clients.vercel.app/install.js?v=20261230d" defer></script></body></html>`;
 export default{async fetch(req,env){
  const path=new URL(req.url).pathname;
  if(req.method==='OPTIONS')return new Response(null,{headers:CORS});
