@@ -1,7 +1,7 @@
 // Coach-only client category: תוכנית אישית / חדר כושר. Never sent to trainees
 // (the trainee API returns only id/name/goal/plan/workouts/measures).
 (function () {
-  var CATS = ['תוכנית אישית', 'חדר כושר'];
+  var CATS = ['תוכנית אישית'];
   var filter = 'הכל';
   var seeded = {};
   function catOf(c) { return CATS.indexOf(c && c.category) > -1 ? c.category : ''; }
