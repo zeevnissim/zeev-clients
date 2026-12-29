@@ -44,7 +44,7 @@ function render(d){
  var week=d.workouts.filter(function(w){return new Date(w.date)>=mon}).length,last=d.measures[0],h='';
  h+='<div class="card"><h2>📈 ההתקדמות השבועית שלי</h2><div class="grid"><div>דיווחים השבוע<div class="big">'+week+'</div></div><div>משקל אחרון<div class="big">'+(last&&last.weight!=null?last.weight+' ק"ג':'—')+'</div></div></div></div>';
  h+='<div class="card"><h2>🎯 התוכנית שלי</h2>'+(d.goal?'<div class="muted">מטרה: '+esc(d.goal)+'</div>':'')+'<pre>'+esc(d.plan||'המאמן עוד לא הזין תוכנית.')+'</pre></div>';
- var isGym=(d.category||'').indexOf('חדר כושר')>=0;if(!isGym){h+='<div class="card"><h2>✅ דיווח ביצוע</h2>';
+ {h+='<div class="card"><h2>✅ דיווח ביצוע</h2>';
  h+='<div class="sec"><h2>🏋️ כוח</h2>'+radios('strength',['בוצע','לא בוצע'])+'</div>';
  h+='<div class="sec"><h2>🧍 יציבה</h2>'+radios('posture',['בוצע','לא בוצע'])+'</div>';
  h+='<div class="sec"><h2>🧘 מתיחות</h2>'+radios('stretch',['בוצע','לא בוצע'])+'</div>';
