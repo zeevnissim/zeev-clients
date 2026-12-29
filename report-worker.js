@@ -41,22 +41,22 @@ function rtext(w){if(w.notes&&w.notes.indexOf('הערה')>=0)return w.notes;if(w
 function render(d){
  document.getElementById('hello').textContent='שלום '+d.name+' 👋';
  var now=new Date(),day=(now.getDay()+6)%7,mon=new Date(now);mon.setDate(now.getDate()-day);mon.setHours(0,0,0,0);
- var week=d.workouts.filter(function(w){return new Date(w.date)>=mon}).length,last=d.measures[0],h='';
- h+='<div class="card"><h2>📈 ההתקדמות השבועית שלי</h2><div class="grid"><div>דיווחים השבוע<div class="big">'+week+'</div></div><div>משקל אחרון<div class="big">'+(last&&last.weight!=null?last.weight+' ק"ג':'—')+'</div></div></div></div>';
+ var week=new Set(d.workouts.filter(function(w){return new Date(w.date)>=mon}).map(function(w){return w.date})).size,last=d.measures[0],h='';
+ h+='<div class="card"><h2>📈 ההתקדמות השבועית שלי</h2><div class="grid"><div>יחידות אימון השבוע<div class="big">'+week+'</div></div><div>משקל אחרון<div class="big">'+(last&&last.weight!=null?last.weight+' ק"ג':'—')+'</div></div></div></div>';
  h+='<div class="card"><h2>🎯 התוכנית שלי</h2>'+(d.goal?'<div class="muted">מטרה: '+esc(d.goal)+'</div>':'')+'<pre>'+esc(d.plan||'המאמן עוד לא הזין תוכנית.')+'</pre></div>';
  {h+='<div class="card"><h2>✅ דיווח ביצוע</h2>';
  h+='<div class="sec"><h2>🏋️ כוח</h2>'+radios('strength',['בוצע','לא בוצע'])+'<input class="note" id="note-strength" placeholder="הערה (לא חובה)" maxlength="200"></div>';
  h+='<div class="sec"><h2>🧍 יציבה</h2>'+radios('posture',['בוצע','לא בוצע'])+'<input class="note" id="note-posture" placeholder="הערה (לא חובה)" maxlength="200"></div>';
  h+='<div class="sec"><h2>🧘 מתיחות</h2>'+radios('stretch',['בוצע','לא בוצע'])+'<input class="note" id="note-stretch" placeholder="הערה (לא חובה)" maxlength="200"></div>';
  h+='<div class="sec"><h2>🏃 ריצה/הליכה</h2>'+radios('cardio',['בוצע','לא בוצע'])+'<input class="note" id="note-cardio" placeholder="הערה (לא חובה)" maxlength="200"></div>';h+='<div class="sec"><h2>🏊 שחייה</h2>'+radios('swimming',['בוצע','לא בוצע'])+'<input class="note" id="note-swimming" placeholder="הערה (לא חובה)" maxlength="200"></div>';
- h+='<button onclick="sendReport()">שלח דיווח ✅</button></div>';}
+ h+='<p class="muted">מלאו את הנושאים וההערות, ולחצו שלח דיווח. הדיווח אינו נשלח אוטומטית, כדי שההערות לא יאבדו.</p><button onclick="sendReport()">📤 שלח דיווח</button></div>';}
  h+='<div class="card"><h2>🗓️ הדיווחים שלי</h2>';
  if(!d.workouts.length)h+='<div class="muted">עוד לא דיווחת.</div>';
  d.workouts.slice(0,10).forEach(function(w){h+='<div class="row">'+esc(w.date)+' · '+esc(rtext(w))+'</div>'});
  h+='</div><p class="muted">הקישור הזה אישי וסודי — רק אתה והמאמן רואים את הדיווחים שלך.</p>';
  document.getElementById('app').innerHTML=h;
 }
-function noteVal(n){var e=document.getElementById('note-'+n);return e?e.value.trim():''}function sendReport(){var b={strength:chosen('strength'),posture:chosen('posture'),stretch:chosen('stretch'),cardio:chosen('cardio'),swimming:chosen('swimming'),strengthNote:noteVal('strength'),postureNote:noteVal('posture'),stretchNote:noteVal('stretch'),cardioNote:noteVal('cardio'),swimmingNote:noteVal('swimming')};api('/api/me/workouts',{method:'POST',body:JSON.stringify(b)}).then(function(){alert('הדיווח נשלח למאמן ✅');load()}).catch(function(e){alert(e.message)})}
+function noteVal(n){var e=document.getElementById('note-'+n);return e?e.value.trim():''}function sendReport(){var sb=document.querySelector('button[onclick="sendReport()"]');if(sb){if(sb.disabled)return;sb.disabled=true;setTimeout(function(){if(sb&&document.body.contains(sb))sb.disabled=false;},3000);}var b={strength:chosen('strength'),posture:chosen('posture'),stretch:chosen('stretch'),cardio:chosen('cardio'),swimming:chosen('swimming'),strengthNote:noteVal('strength'),postureNote:noteVal('posture'),stretchNote:noteVal('stretch'),cardioNote:noteVal('cardio'),swimmingNote:noteVal('swimming')};api('/api/me/workouts',{method:'POST',body:JSON.stringify(b)}).then(function(){alert('הדיווח נשלח למאמן ✅');load()}).catch(function(e){alert(e.message)})}
 load();
 </script><script src="https://zeev-clients.vercel.app/install.js?v=20261227" defer></script></body></html>`;
 export default{async fetch(req,env){
