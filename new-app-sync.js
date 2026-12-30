@@ -1,0 +1,47 @@
+// חיבור הממשק החדש (new-design.html) ל-API הקיים בלי לאבד נתונים
+(function(){
+var orig={},snapshot=[],ready=false,syncT=null;
+function pw(){return sessionStorage.getItem('coachPw')||''}
+function api(p,o){o=o||{};o.headers=Object.assign({'Content-Type':'application/json','X-Coach':pw()},o.headers||{});return fetch(p,o).then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw new Error(d.error||('שגיאה '+r.status));return d})})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var TOPICS=[['strength','כוח'],['posture','יציבה'],['stretch','מתיחות'],['cardio','ריצה/הליכה'],['swimming','שחייה']];
+function adherence(c){var y=0,n=0;(c.workouts||[]).forEach(function(w){TOPICS.forEach(function(t){if(w[t[0]]==='בוצע'){y++;n++}else if(w[t[0]]==='לא בוצע')n++})});return n?Math.round(y/n*100):0}
+function weight(c){var m=(c.measures||[]).slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date))});for(var i=m.length-1;i>=0;i--)if(m[i].weight)return Number(m[i].weight);return Number(c.startWeight)||0}
+function apply(list){
+ orig={};snapshot=list.map(function(c){return String(c.id)});
+ state.clients=list.map(function(c){orig[String(c.id)]=JSON.parse(JSON.stringify(c));return{id:String(c.id),name:c.name||'',phone:c.phone||'',age:Number(c.age)||0,weight:weight(c),goal:c.goal||'',adherence:adherence(c),status:'פעיל',notes:[c.category,c.plan&&!/^(https?:|data:)/.test(c.plan)?c.plan:''].filter(Boolean).join(' · '),planId:'p1'}});
+ state.activity=[];list.forEach(function(c){(c.workouts||[]).slice(-20).forEach(function(w){var parts=TOPICS.map(function(t){return w[t[0]]==='בוצע'?t[1]+' ✓':w[t[0]]==='לא בוצע'?t[1]+' ✗':null}).filter(Boolean);if(parts.length)state.activity.push({id:'a'+c.id+'-'+w.date,clientName:c.name,planName:parts.join(' · '),date:w.date||'',done:parts.some(function(x){return x.indexOf('✓')>-1})})})});
+ state.activity.sort(function(a,b){return String(b.date).localeCompare(String(a.date))});state.activity=state.activity.slice(0,30);
+ var imgs=list.filter(function(c){return c.plan&&/^(https?:|data:)/.test(c.plan)}).map(function(c){return{id:'img-'+c.id,clientId:String(c.id),title:'התוכנית של '+c.name,img:c.plan,exercises:[]}});
+ if(imgs.length)state.imagePlans=imgs.concat(state.imagePlans.filter(function(p){return!imgs.some(function(i){return i.id===p.id})}));
+ ready=true;saveState();renderAll();
+}
+function toServer(c){var o=orig[String(c.id)]?JSON.parse(JSON.stringify(orig[String(c.id)])):{};o.id=c.id;o.name=c.name;o.phone=c.phone||'';o.goal=c.goal||'';o.age=c.age||'';if(c.weight&&!o.startWeight)o.startWeight=c.weight;var ip=(state.imagePlans||[]).filter(function(p){return String(p.clientId)===String(c.id)})[0];if(ip&&ip.img)o.plan=ip.img;else if(o.plan===undefined)o.plan=c.notes||'';o.workouts=o.workouts||[];o.measures=o.measures||[];return o}
+function sync(){
+ if(!ready||!pw())return;
+ var cur=state.clients.map(function(c){return String(c.id)});
+ var deleted=snapshot.filter(function(id){return cur.indexOf(id)<0});
+ var payload=state.clients.map(toServer);
+ var before=JSON.stringify(snapshot.map(function(id){return orig[id]}));
+ if(!deleted.length&&JSON.stringify(payload)===before)return;
+ api('/api/coach/clients',{method:'PUT',body:JSON.stringify({clients:payload,deleted:deleted})}).then(function(d){apply(d.clients||payload)}).catch(function(e){alert('שמירה לשרת נכשלה: '+e.message)});
+}
+var origSave=saveState;saveState=function(){origSave();clearTimeout(syncT);syncT=setTimeout(sync,600)};
+var origProfile=openClientProfile;
+openClientProfile=function(id){origProfile(id);var c=orig[String(id)];var box=document.getElementById('clientProfileContent');if(!c||!box)return;
+ var link=c.slug?'https://zeev-clients.vercel.app/report/'+c.slug:'';
+ var rows=(c.workouts||[]).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).slice(0,14).map(function(w){return '<tr><td>'+esc(w.date)+'</td>'+TOPICS.map(function(t){return '<td>'+(w[t[0]]==='בוצע'?'✓':w[t[0]]==='לא בוצע'?'✗':'—')+'</td>'}).join('')+'</tr>'}).join('');
+ var div=document.createElement('div');div.className='card';div.style.marginTop='16px';
+ div.innerHTML='<h3>דיווחי לקוח לפי תאריך</h3>'+(link?'<p>קישור דיווח אישי: <a href="'+esc(link)+'" target="_blank" dir="ltr">'+esc(link)+'</a> <button class="btn" onclick="navigator.clipboard.writeText(\''+esc(link)+'\')">העתק</button></p>':'<p>אין עדיין קישור דיווח</p>')+(rows?'<div style="overflow:auto"><table><thead><tr><th>תאריך</th>'+TOPICS.map(function(t){return '<th>'+t[1]+'</th>'}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>':'<p>אין דיווחים עדיין</p>')+'<p><button class="btn" onclick="if(confirm(\'למחוק את הלקוח?\')){state.clients=state.clients.filter(function(x){return String(x.id)!==\''+esc(id)+'\'});saveState();closeModal(\'clientProfileModal\');renderAll()}">מחיקת לקוח</button> <a class="btn" href="/old.html">הממשק הישן (גיבוי)</a></p>';
+ box.appendChild(div)};
+function gate(){
+ var d=document.createElement('div');d.id='coachGate';d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center';
+ d.innerHTML='<form id="coachGateForm" style="background:#141419;color:#fff;padding:28px;border-radius:16px;max-width:360px;width:90%;text-align:center"><h2>🔒 כניסת מאמן</h2><p>הנתונים נשמרים בשרת ומוגנים בסיסמה שלך בלבד.</p><input id="coachGatePw" type="password" placeholder="סיסמת מאמן" autocomplete="current-password" style="width:100%;padding:12px;border-radius:10px;margin:12px 0"><button class="btn btn-primary" style="width:100%">כניסה</button><p id="coachGateMsg"></p><p><a href="/old.html" style="color:#aaa">הממשק הישן</a></p></form>';
+ document.body.appendChild(d);
+ document.getElementById('coachGateForm').onsubmit=function(e){e.preventDefault();sessionStorage.setItem('coachPw',document.getElementById('coachGatePw').value);load()};
+}
+function load(){
+ api('/api/coach/clients').then(function(d){var g=document.getElementById('coachGate');if(g)g.remove();apply(d.clients||[])}).catch(function(e){sessionStorage.removeItem('coachPw');if(!document.getElementById('coachGate'))gate();var m=document.getElementById('coachGateMsg');if(m)m.textContent=e.message||'סיסמה שגויה'});
+}
+if(pw())load();else gate();
+})();
