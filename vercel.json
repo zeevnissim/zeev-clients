@@ -1,5 +1,5 @@
 {
-  "rewrites": [
+  "rewrites": [{"source":"/","destination":"/new-design.html"},{"source":"/index.html","destination":"/new-design.html"},{"source":"/old.html","destination":"/index.html"},
     { "source": "/favicon.ico", "destination": "/api/icon?size=192" },
     { "source": "/favicon.png", "destination": "/api/icon?size=192" },
     { "source": "/apple-touch-icon.png", "destination": "/api/icon?size=180" },
