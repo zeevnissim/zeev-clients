@@ -1,6 +1,6 @@
 // חיבור הממשק החדש (new-design.html) ל-API הקיים בלי לאבד נתונים
 (function(){
-var orig={},snapshot=[],ready=false,syncT=null;
+var orig={},snapshot=[],ready=false,syncT=null,lastPayload=null;
 function pw(){return sessionStorage.getItem('coachPw')||''}
 function api(p,o){o=o||{};o.headers=Object.assign({'Content-Type':'application/json','X-Coach':pw()},o.headers||{});return fetch(p,o).then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw new Error(d.error||('שגיאה '+r.status));return d})})}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -14,7 +14,7 @@ function apply(list){
  state.activity.sort(function(a,b){return String(b.date).localeCompare(String(a.date))});state.activity=state.activity.slice(0,30);
  var imgs=list.filter(function(c){return c.plan&&/^(https?:|data:)/.test(c.plan)}).map(function(c){return{id:'img-'+c.id,clientId:String(c.id),title:'התוכנית של '+c.name,img:c.plan,exercises:[]}});
  if(imgs.length)state.imagePlans=imgs.concat(state.imagePlans.filter(function(p){return!imgs.some(function(i){return i.id===p.id})}));
- ready=true;saveState();renderAll();
+ ready=true;lastPayload=JSON.stringify(state.clients.map(toServer));saveState();renderAll();
 }
 function toServer(c){var o=orig[String(c.id)]?JSON.parse(JSON.stringify(orig[String(c.id)])):{};o.id=c.id;o.name=c.name;o.phone=c.phone||'';o.goal=c.goal||'';o.age=c.age||'';if(c.weight&&!o.startWeight)o.startWeight=c.weight;var ip=(state.imagePlans||[]).filter(function(p){return String(p.clientId)===String(c.id)})[0];if(ip&&ip.img)o.plan=ip.img;else if(o.plan===undefined)o.plan=c.notes||'';o.workouts=o.workouts||[];o.measures=o.measures||[];return o}
 function sync(){
@@ -22,7 +22,7 @@ function sync(){
  var cur=state.clients.map(function(c){return String(c.id)});
  var deleted=snapshot.filter(function(id){return cur.indexOf(id)<0});
  var payload=state.clients.map(toServer);
- var before=JSON.stringify(snapshot.map(function(id){return orig[id]}));
+ var before=lastPayload;
  if(!deleted.length&&JSON.stringify(payload)===before)return;
  api('/api/coach/clients',{method:'PUT',body:JSON.stringify({clients:payload,deleted:deleted})}).then(function(d){apply(d.clients||payload)}).catch(function(e){alert('שמירה לשרת נכשלה: '+e.message)});
 }
