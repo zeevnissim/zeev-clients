@@ -60,6 +60,8 @@ function go(label){
   if(b){b.click();window.scrollTo({top:0,behavior:'smooth'});return}
   window.scrollTo({top:0,behavior:'smooth'});
 }
+
+(function(){var s=document.createElement('style');s.textContent='main{max-width:1180px!important;margin:0 auto!important;padding:14px 16px 90px!important}@media(min-width:1024px){body.zn-in main{margin-right:228px!important;max-width:calc(100% - 260px)!important}}header{background:linear-gradient(180deg,#17171c,#101013)!important;border:1px solid #2a2a32!important;border-top:3px solid #dc2626!important;border-radius:16px!important;padding:14px 18px!important;box-shadow:0 18px 42px rgba(0,0,0,.5)!important;color:#f5f5f7!important}header *{color:#f5f5f7!important}.client,.item,.row-card{background:#141418!important;border:1px solid #2a2a32!important;border-radius:14px!important;color:#f5f5f7!important}';document.head.appendChild(s);setInterval(function(){var k=document.getElementById('znKpi'),m=document.querySelector('main'),h=document.querySelector('header');if(k&&m&&k.parentNode!==m){if(h&&h.parentNode===m)m.insertBefore(k,h.nextSibling);else m.insertBefore(k,m.firstChild)}},1200)})();
 function build(){
   var logged=!!sessionStorage.getItem('coachPw');
   document.body.classList.toggle('zn-in',logged);
