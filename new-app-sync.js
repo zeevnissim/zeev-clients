@@ -247,3 +247,56 @@ openClientProfile=function(id){
   if(openEditFor===String(id)){openEditFor=null;setTimeout(showForm,60)}
 };
 })();
+
+/* Coach gate fix: read the live DOM value at submit (autofill included), no trim/state. */
+(function(){
+function enhance(){
+var f=document.getElementById('coachGateForm');
+if(!f||f.dataset.pwFixed)return !!f;
+var i=document.getElementById('coachGatePw');
+if(!i)return false;
+f.dataset.pwFixed='1';
+f.setAttribute('autocomplete','on');
+i.setAttribute('name','password');
+i.setAttribute('autocomplete','current-password');
+i.setAttribute('autocapitalize','none');
+i.setAttribute('autocorrect','off');
+i.setAttribute('spellcheck','false');
+i.required=true;
+if(!f.querySelector('[autocomplete="username"]')){
+var u=document.createElement('input');
+u.type='text';u.name='username';u.autocomplete='username';u.value='coach';
+u.setAttribute('aria-hidden','true');u.tabIndex=-1;
+u.style.cssText='position:absolute;left:-9999px;width:1px;height:1px;opacity:0';
+f.insertBefore(u,f.firstChild);
+}
+var m=document.getElementById('coachGateMsg');
+if(m){m.setAttribute('role','alert');m.setAttribute('aria-live','polite');}
+var b=f.querySelector('button[type="submit"],button');
+if(b)b.type='submit';
+f.onsubmit=function(ev){
+ev.preventDefault();
+var v=document.getElementById('coachGatePw').value;
+if(!v){if(m)m.textContent='יש להזין סיסמה';i.focus();return false;}
+if(m)m.textContent='';
+if(b){b.disabled=true;b.textContent='בודק…';}
+Promise.resolve().then(function(){return fetch('/api/coach/clients',{headers:{'X-Coach':v}});})
+.then(function(r){
+if(r.ok){sessionStorage.setItem('coachPw',v);location.reload();return;}
+sessionStorage.removeItem('coachPw');
+if(m)m.textContent=(r.status===401||r.status===403)?'סיסמה שגויה — בדקו ונסו שוב':'הכניסה נכשלה (שגיאת שרת '+r.status+') — נסו שוב';
+if(b){b.disabled=false;b.textContent='כניסה';}
+i.focus();i.select();
+}).catch(function(){
+if(m)m.textContent='הכניסה נכשלה — בדקו את החיבור ונסו שוב';
+if(b){b.disabled=false;b.textContent='כניסה';}
+});
+return false;
+};
+return true;
+}
+if(!enhance()){
+var n=0,t=setInterval(function(){if(enhance()||++n>100)clearInterval(t);},300);
+if(window.MutationObserver)new MutationObserver(function(){enhance();}).observe(document.documentElement,{childList:true,subtree:true});
+}
+})();
