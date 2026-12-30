@@ -45,3 +45,88 @@ function load(){
 }
 gate();if(pw())load();
 })();
+
+// עריכת פרופיל לקוח ומחיקה לצמיתות בממשק החדש, דרך ה-API הקיים (/api/coach/clients)
+(function(){
+function pw(){return sessionStorage.getItem('coachPw')||''}
+function api(p,o){o=o||{};o.headers=Object.assign({'Content-Type':'application/json','X-Coach':pw()},o.headers||{});return fetch(p,o).then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw new Error((d&&d.error)||('שגיאת שרת '+r.status));return d})})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function waitFlush(){return new Promise(function(res){setTimeout(res,800)})}
+var prevProfile=openClientProfile;
+openClientProfile=function(id){
+ prevProfile(id);
+ var box=document.getElementById('modalBox');
+ var sc=(window.state&&state.clients||[]).find(function(c){return String(c.id)===String(id)});
+ if(!box||!sc||document.getElementById('profileEditCard'))return;
+ var card=document.createElement('div');card.id='profileEditCard';card.className='card';card.style.marginTop='16px';
+ var inp='width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin:4px 0 12px;box-sizing:border-box';
+ card.innerHTML='<h3>עריכת פרופיל לקוח</h3>'
+ +'<label>שם מלא<input id="epName" style="'+inp+'" value="'+esc(sc.name)+'"></label>'
+ +'<label>טלפון<input id="epPhone" dir="ltr" style="'+inp+'" value="'+esc(sc.phone)+'"></label>'
+ +'<label>מייל<input id="epEmail" type="email" dir="ltr" style="'+inp+'" placeholder="טוען מהשרת…" disabled></label>'
+ +'<label>מטרה<input id="epGoal" style="'+inp+'" value="'+esc(sc.goal)+'"></label>'
+ +'<label>גיל<input id="epAge" type="number" min="0" style="'+inp+'" value="'+esc(sc.age||'')+'"></label>'
+ +'<label>קטגוריה<input id="epCategory" style="'+inp+'" placeholder="טוען מהשרת…" disabled></label>'
+ +'<label>פרטים / הערות<textarea id="epNotes" rows="3" style="'+inp+'" placeholder="טוען מהשרת…" disabled></textarea></label>'
+ +'<button type="button" id="epSave" class="btn" disabled>שמירת פרופיל לשרת</button> <span id="epMsg"></span>'
+ +'<hr style="margin:20px 0"><h3 style="color:#c0392b">מחיקת לקוח לצמיתות</h3>'
+ +'<p>המחיקה מוחקת את הלקוח וכל הנתונים שלו מהשרת ואינה ניתנת לשחזור. נדרשים אישור כפול והקלדת שם הלקוח.</p>'
+ +'<button type="button" id="epDelete" class="btn" style="background:#c0392b;color:#fff">מחיקת לקוח לצמיתות</button>';
+ box.appendChild(card);
+ var msg=card.querySelector('#epMsg');
+ api('/api/coach/clients').then(function(d){
+  var c=(d.clients||[]).find(function(x){return String(x.id)===String(id)});
+  if(!c)throw new Error('הלקוח לא נמצא בשרת');
+  card.querySelector('#epEmail').value=c.email||'';
+  card.querySelector('#epCategory').value=c.category||'';
+  card.querySelector('#epNotes').value=c.notes||'';
+  ['#epEmail','#epCategory','#epNotes','#epSave'].forEach(function(s){card.querySelector(s).disabled=false});
+ }).catch(function(e){msg.textContent='לא ניתן לטעון פרטים מהשרת: '+e.message});
+ card.querySelector('#epSave').onclick=function(){
+  var name=card.querySelector('#epName').value.trim();
+  var email=card.querySelector('#epEmail').value.trim();
+  if(!name){alert('יש להזין שם לקוח');return}
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert('כתובת המייל אינה תקינה');return}
+  var btn=this;btn.disabled=true;msg.textContent='שומר לשרת…';
+  waitFlush().then(function(){return api('/api/coach/clients')}).then(function(d){
+   var list=d.clients||[];var c=list.find(function(x){return String(x.id)===String(id)});
+   if(!c)throw new Error('הלקוח לא נמצא בשרת');
+   c.name=name;c.phone=card.querySelector('#epPhone').value.trim();c.email=email;
+   c.goal=card.querySelector('#epGoal').value.trim();
+   var age=card.querySelector('#epAge').value;c.age=age===''?null:Number(age);
+   c.category=card.querySelector('#epCategory').value.trim();
+   c.notes=card.querySelector('#epNotes').value.trim();
+   return api('/api/coach/clients',{method:'PUT',body:JSON.stringify({clients:list,deleted:[]})});
+  }).then(function(d){
+   var c=(d.clients||[]).find(function(x){return String(x.id)===String(id)});
+   if(!c||c.name!==name||(c.email||'')!==email)throw new Error('השרת לא אישר את השמירה');
+   sessionStorage.setItem('reopenClientProfile',String(id));
+   alert('הפרופיל נשמר לשרת');location.reload();
+  }).catch(function(e){btn.disabled=false;msg.textContent='';alert('השמירה נכשלה: '+e.message)});
+ };
+ card.querySelector('#epDelete').onclick=function(){
+  if(!confirm('אישור ראשון: למחוק לצמיתות את הלקוח "'+sc.name+'" וכל הנתונים שלו?'))return;
+  var typed=prompt('אישור שני: הקלד את שם הלקוח בדיוק כפי שהוא מופיע כדי לאשר מחיקה לצמיתות:\n'+sc.name);
+  if(typed===null)return;
+  if(typed.trim()!==String(sc.name).trim()){alert('השם שהוקלד אינו תואם — המחיקה בוטלה');return}
+  if(!confirm('אישור אחרון: המחיקה לצמיתות ואינה ניתנת לשחזור. למחוק את "'+sc.name+'"?'))return;
+  var btn=this;btn.disabled=true;msg.textContent='מוחק מהשרת…';
+  waitFlush().then(function(){return api('/api/coach/clients')}).then(function(d){
+   var list=d.clients||[];
+   if(!list.some(function(x){return String(x.id)===String(id)}))throw new Error('הלקוח לא נמצא בשרת');
+   return api('/api/coach/clients',{method:'PUT',body:JSON.stringify({clients:list.filter(function(x){return String(x.id)!==String(id)}),deleted:[String(id)]})});
+  }).then(function(d){
+   if((d.clients||[]).some(function(x){return String(x.id)===String(id)}))throw new Error('השרת לא אישר את המחיקה');
+   alert('הלקוח נמחק לצמיתות');location.reload();
+  }).catch(function(e){btn.disabled=false;msg.textContent='';alert('המחיקה נכשלה ולא בוצעה: '+e.message)});
+ };
+};
+var reopen=sessionStorage.getItem('reopenClientProfile');
+if(reopen){var tries=0;var iv=setInterval(function(){tries++;
+ if(window.state&&(state.clients||[]).some(function(c){return String(c.id)===reopen})){clearInterval(iv);sessionStorage.removeItem('reopenClientProfile');openClientProfile(reopen)}
+ else if(tries>50){clearInterval(iv);sessionStorage.removeItem('reopenClientProfile')}
+},300)}
+})();
+
+// הסרת כפתור המחיקה הישן (אישור יחיד) כדי שיישאר רק מסלול האישור הכפול
+(function(){var p=openClientProfile;openClientProfile=function(id){p(id);var box=document.getElementById('modalBox');if(!box)return;box.querySelectorAll('button').forEach(function(b){if(b.id!=='epDelete'&&b.textContent.indexOf('מחק לקוח לצמיתות')>=0)b.remove()})}})();
