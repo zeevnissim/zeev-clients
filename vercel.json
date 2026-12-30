@@ -1,12 +1,14 @@
 {
   "rewrites": [
-    { "source": "/favicon.ico", "destination": "/api/icon?size=192" },    { "source": "/favicon.png", "destination": "/api/icon?size=192" },    { "source": "/apple-touch-icon.png", "destination": "/api/icon?size=180" },
+    { "source": "/favicon.ico", "destination": "/api/icon?size=192" },
+    { "source": "/favicon.png", "destination": "/api/icon?size=192" },
+    { "source": "/apple-touch-icon.png", "destination": "/api/icon?size=180" },
     { "source": "/apple-touch-icon-precomposed.png", "destination": "/api/icon?size=180" },
     { "source": "/icon-192.png", "destination": "/api/icon?size=192" },
     { "source": "/icon-512.png", "destination": "/api/icon?size=512" },
     { "source": "/icon-maskable-512.png", "destination": "/api/icon?size=512" },
     { "source": "/report/:slug/manifest.webmanifest", "destination": "/api/report-manifest?slug=:slug" },
-    { "source": "/report/:slug", "destination": "https://zeev-clients-api.zeev182.workers.dev/report/:slug" },
+    { "source": "/report/:slug", "destination": "/report.html?slug=:slug" },
     { "source": "/api/:path*", "destination": "https://zeev-clients-api.zeev182.workers.dev/api/:path*" }
   ]
 }
