@@ -1,8 +1,8 @@
 // שעונים ללקוח בעמוד הדיווח: טבטה עם צליל + סטופר
 (function(){
-var card=document.createElement('div');card.className='card';
+var card=document.createElement('div');card.className='box';
 card.innerHTML='<h2>⏱️ שעוני אימון</h2><div style="font-size:42px;font-weight:800;text-align:center" id="ctTime">00:00</div><div style="text-align:center" id="ctPhase">מוכן</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px"><button id="ctTabata">טבטה 20/10 ×8</button><button id="ctTabata2">40/20 ×6</button><button id="ctStop">סטופר</button><button id="ctReset">איפוס</button></div>';
-var anchor=document.getElementById('history');if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(card,anchor);else document.body.appendChild(card);
+var anchor=document.getElementById('hist');if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(card,anchor);else document.body.appendChild(card);
 var timer=null,ctx=null;
 function beep(f){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f||880;o.connect(g);g.connect(ctx.destination);g.gain.value=.15;o.start();o.stop(ctx.currentTime+.18)}catch(e){}}
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
