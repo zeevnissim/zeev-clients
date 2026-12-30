@@ -130,3 +130,120 @@ if(reopen){var tries=0;var iv=setInterval(function(){tries++;
 
 // הסרת כפתור המחיקה הישן (אישור יחיד) כדי שיישאר רק מסלול האישור הכפול
 (function(){var p=openClientProfile;openClientProfile=function(id){p(id);var box=document.getElementById('modalBox');if(!box)return;box.querySelectorAll('button').forEach(function(b){if(b.id!=='epDelete'&&b.textContent.indexOf('מחק לקוח לצמיתות')>=0)b.remove()})}})();
+
+
+// ===== עריכת פרופיל בולטת: כפתור בראש כרטיס הלקוח וגם ברשימת הלקוחות =====
+(function(){
+function pw2(){return sessionStorage.getItem('coachPw')||''}
+function api2(p,o){o=o||{};o.headers=Object.assign({'Content-Type':'application/json','X-Coach':pw2()},o.headers||{});return fetch(p,o).then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw new Error(d.error||('שגיאת שרת '+r.status));return d})})}
+var FIELDS=[['name','שם מלא *','text'],['phone','טלפון','tel'],['email','אימייל','email'],['goal','מטרה','text'],['level','רמה (מתחיל / בינוני / מתקדם)','text'],['target','יעד שבועי (מספר אימונים)','number'],['age','גיל','number'],['birthdate','תאריך לידה','date'],['renewal','תאריך חידוש מנוי','date'],['category','קטגוריה','text'],['notes','הערות','textarea']];
+var openEditFor=null;
+function decorateList(){
+  document.querySelectorAll('button[onclick*="openClientProfile"]').forEach(function(b){
+    if(b.classList.contains('profileEditListBtn'))return;
+    if(b.closest('#modalBox'))return;
+    var m=String(b.getAttribute('onclick')||'').match(/openClientProfile\(\s*['\"]?([^'\")]+)/);
+    if(!m)return;
+    var id=m[1];
+    if(b.parentNode&&b.parentNode.querySelector('.profileEditListBtn[data-id="'+id+'"]'))return;
+    var btn=document.createElement('button');
+    btn.type='button';btn.className='profileEditListBtn';btn.dataset.id=id;
+    btn.textContent='✏️ עריכת פרופיל';
+    btn.style.cssText='background:#dc2626;color:#fff;border:0;border-radius:999px;padding:8px 14px;margin-inline-start:6px;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap';
+    btn.onclick=function(ev){ev.preventDefault();ev.stopPropagation();openEditFor=String(id);openClientProfile(id)};
+    b.parentNode.insertBefore(btn,b.nextSibling);
+  });
+}
+new MutationObserver(function(){decorateList()}).observe(document.body,{childList:true,subtree:true});
+decorateList();setInterval(decorateList,1500);
+var prev=openClientProfile;
+openClientProfile=function(id){
+  prev(id);
+  var box=document.getElementById('modalBox');
+  if(!box)return;
+  var old=document.getElementById('profileEditCard');if(old)old.remove();
+  box.querySelectorAll('button').forEach(function(b){if(/מחיקת לקוח|מחק לקוח/.test(b.textContent)&&b.id!=='profileDeleteBottom')b.remove()});
+  if(document.getElementById('profileEditTop'))return;
+  var sc=(window.state&&state.clients||[]).find(function(c){return String(c.id)===String(id)})||{};
+  var wrap=document.createElement('div');wrap.id='profileEditTop';
+  wrap.style.cssText='position:sticky;top:0;z-index:20;background:inherit;padding:10px 0 12px;margin-bottom:12px';
+  var topBtn=document.createElement('button');topBtn.type='button';topBtn.id='profileEditBtn';
+  topBtn.textContent='✏️ עריכת פרופיל — כל הפרטים';
+  topBtn.style.cssText='display:block;width:100%;background:#dc2626;color:#fff;border:0;border-radius:12px;padding:16px;font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(220,38,38,.45)';
+  var form=document.createElement('div');form.id='profileEditForm';form.style.display='none';
+  form.style.cssText='display:none;border:2px solid #dc2626;border-radius:12px;padding:16px;margin-top:10px';
+  var title=document.createElement('h3');title.textContent='עריכת כל פרטי הלקוח';title.style.margin='0 0 12px';form.appendChild(title);
+  var inputs={};
+  FIELDS.forEach(function(f){
+    var lab=document.createElement('label');lab.textContent=f[1];lab.style.cssText='display:block;font-weight:700;margin:10px 0 4px';
+    var inp=document.createElement(f[2]==='textarea'?'textarea':'input');
+    if(f[2]!=='textarea')inp.type=f[2];
+    inp.id='pe_'+f[0];inp.value=(sc[f[0]]==null?'':sc[f[0]]);
+    inp.style.cssText='width:100%;padding:11px;border:1px solid #999;border-radius:8px;box-sizing:border-box;font-size:16px';
+    form.appendChild(lab);form.appendChild(inp);inputs[f[0]]=inp;
+  });
+  var msg=document.createElement('div');msg.style.cssText='margin:10px 0;font-weight:700';
+  var save=document.createElement('button');save.type='button';save.id='profileEditSave';
+  save.textContent='💾 שמור את כל הפרטים';
+  save.style.cssText='display:block;width:100%;background:#16a34a;color:#fff;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:900;cursor:pointer;margin-top:14px';
+  form.appendChild(msg);form.appendChild(save);
+  wrap.appendChild(topBtn);wrap.appendChild(form);
+  box.insertBefore(wrap,box.firstChild);
+  function showForm(){form.style.display='block';wrap.scrollIntoView({behavior:'smooth',block:'start'});inputs.name.focus()}
+  topBtn.onclick=function(){if(form.style.display==='none')showForm();else form.style.display='none'};
+  api2('/api/coach/clients').then(function(d){
+    var c=(d.clients||[]).find(function(x){return String(x.id)===String(id)});
+    if(!c)return;
+    FIELDS.forEach(function(f){if(document.activeElement!==inputs[f[0]])inputs[f[0]].value=(c[f[0]]==null?'':c[f[0]])});
+  }).catch(function(e){msg.textContent='לא ניתן לטעון את כל הפרטים מהשרת: '+e.message});
+  save.onclick=function(){
+    var name=inputs.name.value.trim();
+    if(!name){alert('יש להזין שם לקוח');inputs.name.focus();return}
+    var email=inputs.email.value.trim();
+    if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert('כתובת המייל אינה תקינה');return}
+    save.disabled=true;msg.textContent='שומר לשרת…';
+    setTimeout(function(){
+      api2('/api/coach/clients').then(function(d){
+        var list=d.clients||[];var c=list.find(function(x){return String(x.id)===String(id)});
+        if(!c)throw new Error('הלקוח לא נמצא בשרת');
+        FIELDS.forEach(function(f){var v=inputs[f[0]].value.trim();c[f[0]]=(f[0]==='age'||f[0]==='target')?(v===''?null:Number(v)):v});
+        return api2('/api/coach/clients',{method:'PUT',body:JSON.stringify({clients:list,deleted:[]})});
+      }).then(function(d){
+        var c=(d.clients||[]).find(function(x){return String(x.id)===String(id)});
+        if(!c||c.name!==name)throw new Error('השרת לא אישר את השמירה');
+        sessionStorage.setItem('reopenClientProfile',String(id));
+        alert('כל פרטי הלקוח נשמרו בהצלחה');location.reload();
+      }).catch(function(e){save.disabled=false;msg.textContent='';alert('השמירה נכשלה: '+e.message)});
+    },800);
+  };
+  var delWrap=document.createElement('div');delWrap.id='profileDeleteBottomWrap';
+  delWrap.style.cssText='margin-top:28px;padding-top:18px;border-top:2px solid #dc2626';
+  var dh=document.createElement('h3');dh.textContent='מחיקת לקוח לצמיתות';dh.style.color='#dc2626';
+  var dp=document.createElement('p');dp.textContent='המחיקה מוחקת את הלקוח וכל הנתונים שלו מהשרת ואינה ניתנת לשחזור. נדרשים אישורים והקלדת שם הלקוח.';
+  var del=document.createElement('button');del.type='button';del.id='profileDeleteBottom';
+  del.textContent='🗑 מחיקת לקוח לצמיתות';
+  del.style.cssText='display:block;width:100%;background:#fff;color:#dc2626;border:2px solid #dc2626;border-radius:12px;padding:14px;font-size:17px;font-weight:900;cursor:pointer';
+  del.onclick=function(){
+    var nm=inputs.name.value.trim()||sc.name||'';
+    if(!confirm('אישור ראשון: למחוק לצמיתות את הלקוח "'+nm+'" וכל הנתונים שלו?'))return;
+    var typed=prompt('אישור שני: הקלד את שם הלקוח בדיוק כפי שהוא מופיע כדי לאשר מחיקה לצמיתות:\n'+nm);
+    if(typed===null)return;
+    if(typed.trim()!==String(nm).trim()){alert('השם שהוקלד אינו תואם — המחיקה בוטלה');return}
+    if(!confirm('אישור אחרון: המחיקה לצמיתות ואינה ניתנת לשחזור. למחוק את "'+nm+'"?'))return;
+    del.disabled=true;del.textContent='מוחק מהשרת…';
+    setTimeout(function(){
+      api2('/api/coach/clients').then(function(d){
+        var list=d.clients||[];
+        if(!list.some(function(x){return String(x.id)===String(id)}))throw new Error('הלקוח לא נמצא בשרת');
+        return api2('/api/coach/clients',{method:'PUT',body:JSON.stringify({clients:list.filter(function(x){return String(x.id)!==String(id)}),deleted:[String(id)]})});
+      }).then(function(d){
+        if((d.clients||[]).some(function(x){return String(x.id)===String(id)}))throw new Error('השרת לא אישר את המחיקה');
+        alert('הלקוח נמחק לצמיתות');location.reload();
+      }).catch(function(e){del.disabled=false;del.textContent='🗑 מחיקת לקוח לצמיתות';alert('המחיקה נכשלה ולא בוצעה: '+e.message)});
+    },800);
+  };
+  delWrap.appendChild(dh);delWrap.appendChild(dp);delWrap.appendChild(del);
+  box.appendChild(delWrap);
+  if(openEditFor===String(id)){openEditFor=null;setTimeout(showForm,60)}
+};
+})();
