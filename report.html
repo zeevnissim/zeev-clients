@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הדיווח שלי | ZEEV NISSIM</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0c0c0e">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(800px 380px at 85% -10%,rgba(220,38,38,.2),transparent 60%),#0c0c0e;color:#f5f5f7;font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:64px 14px 60px}
+header{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,#17171c,#101013);border:1px solid #2a2a32;border-top:3px solid #dc2626;border-radius:16px;padding:14px 18px;margin-bottom:14px}
+.logo{width:44px;height:44px;border-radius:12px;background:#dc2626;color:#fff;display:grid;place-items:center;font-weight:900}
+h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 10px}.muted{color:#a1a1aa;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.box{background:#141418;border:1px solid #2a2a32;border-top:3px solid #dc2626;border-radius:16px;padding:16px;box-shadow:0 4px 16px rgba(0,0,0,.35);min-height:180px}
+.box img.plan{width:100%;border-radius:12px;border:1px solid #2a2a32;display:block}
+pre{white-space:pre-wrap;font-family:inherit;margin:0;line-height:1.6}
+.row{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #23232b}
+.row b{font-size:14px}.seg{display:flex;gap:6px}.seg button{flex:1;padding:7px 4px;border-radius:9px;border:1px solid #3a3a46;background:#1a1a20;color:#d4d4d8;font-weight:700;cursor:pointer}
+.seg button.yes.on{background:#16a34a;color:#fff;border-color:#16a34a}.seg button.no.on{background:#dc2626;color:#fff;border-color:#dc2626}
+input,textarea{width:100%;background:#1a1a20;color:#f5f5f7;border:1px solid #3a3a46;border-radius:10px;padding:8px 10px;font-family:inherit}
+.note{margin:6px 0 2px;font-size:13px;padding:6px 9px}
+#send{width:100%;margin-top:14px;background:#2563eb;color:#fff;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:900;cursor:pointer}
+#send:hover{background:#1d4ed8}#msg{margin-top:10px;font-weight:700}
+#installBtn{position:fixed;top:10px;left:10px;z-index:99;padding:6px 11px;font-size:12px;font-weight:700;background:#17171c;color:#fff;border:1px solid #dc2626;border-radius:999px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.chatlog{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow:auto;margin-bottom:10px}
+.bub{max-width:85%;padding:8px 12px;border-radius:14px;background:#1a1a20;border:1px solid #2a2a32;line-height:1.45}
+.bub.me{align-self:flex-start;background:rgba(220,38,38,.18);border-color:rgba(220,38,38,.5)}
+.bub.coach{align-self:flex-end}
+.chatrow{display:flex;gap:8px}.chatrow button{background:#dc2626;color:#fff;border:0;border-radius:10px;padding:0 18px;font-weight:800;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13px}th{color:#fca5a5;text-align:right;padding:6px;border-bottom:2px solid #dc2626}td{padding:6px;border-bottom:1px solid #2a2a32}
+</style></head><body>
+<button id="installBtn">📱 שמור כאפליקציה</button>
+<div class="wrap">
+<header><div class="logo">ZN</div><div><h1 id="hello">שלום 👋</h1><div class="muted">ZEEV NISSIM · מאמן כושר אישי · התוכנית האישית שלך</div></div></header>
+<div class="grid">
+<section class="box"><h2>🖼️ התוכנית שלי</h2><div id="planBox" class="muted">טוען תוכנית…</div></section>
+<section class="box"><h2>✅ דיווח ביצוע</h2>
+<label class="muted">תאריך <input type="date" id="wdate" style="width:auto;margin-bottom:8px"></label>
+<div id="topics"></div>
+<button id="send">שלח דיווח</button><div id="msg"></div></section>
+<section class="box"><h2>📝 הערות</h2><div id="notesBox" class="muted">—</div><div id="hist" style="margin-top:12px"></div></section>
+<section class="box"><h2>💬 צ׳אט עם המאמן</h2><div class="chatlog" id="chatLog"><div class="muted">טוען…</div></div>
+<div class="chatrow"><input id="chatIn" placeholder="כתוב הודעה למאמן…"><button id="chatSend">שלח</button></div><div id="chatMsg" class="muted" style="margin-top:8px"></div></section>
+</div></div>
+<script>
+var slug=(location.pathname.match(/\/report\/([^/]+)/)||[])[1]||new URLSearchParams(location.search).get('slug')||'';
+slug=decodeURIComponent(slug);
+var TOPICS=[['strength','💪 כוח'],['posture','🧍 יציבה'],['stretch','🧘 מתיחות'],['cardio','🏃 ריצה-הליכה'],['swimming','🏊 שחייה']];
+var state={};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function api(path,opts){opts=opts||{};opts.headers=Object.assign({'Content-Type':'application/json','X-Token':slug},opts.headers||{});return fetch(path,opts).then(function(r){return r.json().catch(function(){return{}}).then(function(d){if(!r.ok)throw new Error(d.error||'שגיאת שרת');return d})})}
+document.getElementById('wdate').value=new Date().toLocaleDateString('en-CA');
+document.getElementById('topics').innerHTML=TOPICS.map(function(t){
+ return '<div class="row"><b>'+t[1]+'</b><div class="seg"><button type="button" class="yes" data-k="'+t[0]+'" data-v="1">✓ בוצע</button><button type="button" class="no" data-k="'+t[0]+'" data-v="0">✗ לא בוצע</button></div></div>'
+ +'<input class="note" id="note_'+t[0]+'" placeholder="הערה ל'+t[1].split(' ').slice(1).join(' ')+' (לא חובה)">';
+}).join('');
+document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){state[b.dataset.k]=b.dataset.v==='1';document.querySelectorAll('.seg button[data-k="'+b.dataset.k+'"]').forEach(function(x){x.classList.toggle('on',x===b)})}});
+function render(d){
+ var c=d.client||d;
+ document.getElementById('hello').textContent='שלום '+(c.name||'')+' 👋';
+ var plan=c.plan||'';
+ var pb=document.getElementById('planBox');
+ fetch('/api/me/plan-file/meta?token='+encodeURIComponent(slug)).then(function(r){return r.json()}).then(function(m){
+   if(m&&m.name&&/image|png|jpg|jpeg|webp/i.test((m.type||'')+' '+m.name)){pb.innerHTML='<img class="plan" alt="התוכנית האישית" src="/api/me/plan-file?token='+encodeURIComponent(slug)+'">'+(plan?'<pre style="margin-top:10px">'+esc(plan)+'</pre>':'')}
+   else if(m&&m.name){pb.innerHTML='<a style="color:#f87171;font-weight:800" href="/api/me/plan-file?token='+encodeURIComponent(slug)+'">📎 פתיחת קובץ התוכנית ('+esc(m.name)+')</a>'+(plan?'<pre style="margin-top:10px">'+esc(plan)+'</pre>':'')}
+   else pb.innerHTML=plan?'<pre>'+esc(plan)+'</pre>':'התוכנית תופיע כאן בקרוב.';
+ }).catch(function(){pb.innerHTML=plan?'<pre>'+esc(plan)+'</pre>':'התוכנית תופיע כאן בקרוב.'});
+ var notes=[];
+ (d.workouts||c.workouts||[]).slice(0,14).forEach(function(w){TOPICS.forEach(function(t){var n=w[t[0]+'Note'];if(n)notes.push(w.date+' · '+t[1]+': '+n)})});
+ document.getElementById('notesBox').innerHTML=notes.length?notes.map(function(n){return '<div style="padding:5px 0;border-bottom:1px solid #23232b">'+esc(n)+'</div>'}).join(''):'אין הערות עדיין — ההערות שתכתוב בדיווח יופיעו כאן.';
+ var ws=(d.workouts||c.workouts||[]).slice(0,7);
+ if(ws.length)document.getElementById('hist').innerHTML='<h2>הדיווחים האחרונים</h2><table><tr><th>תאריך</th>'+TOPICS.map(function(t){return '<th>'+t[1].split(' ')[1]+'</th>'}).join('')+'</tr>'
+  +ws.map(function(w){return '<tr><td>'+esc(w.date)+'</td>'+TOPICS.map(function(t){return '<td>'+(w[t[0]]?'✓':'✗')+'</td>'}).join('')+'</tr>'}).join('')+'</table>';
+ renderChat(d.messages||c.messages||null);
+}
+function renderChat(list){
+ var log=document.getElementById('chatLog');
+ if(!list){log.innerHTML='<div class="muted">אין הודעות עדיין. כתוב למאמן 👇</div>';return}
+ log.innerHTML=list.length?list.map(function(m){var me=(m.sender||m.from||'')!=='coach';return '<div class="bub '+(me?'me':'coach')+'">'+esc(m.text||m.body||m.message||'')+'</div>'}).join(''):'<div class="muted">אין הודעות עדיין. כתוב למאמן 👇</div>';
+ log.scrollTop=log.scrollHeight;
+}
+function loadChat(){
+ api('/api/me/messages').then(function(d){renderChat(d.messages||d)}).catch(function(){
+  api('/api/me/chat').then(function(d){renderChat(d.messages||d)}).catch(function(){if(!document.querySelector('#chatLog .bub'))renderChat(null)});
+ });
+}
+api('/api/me').then(function(d){render(d);loadChat()}).catch(function(e){document.getElementById('planBox').textContent='הקישור אינו תקף או שהשרת לא זמין. פנה למאמן.'});
+document.getElementById('send').onclick=function(){
+ var b={date:document.getElementById('wdate').value};
+ TOPICS.forEach(function(t){b[t[0]]=!!state[t[0]];b[t[0]+'Note']=document.getElementById('note_'+t[0]).value.trim()});
+ var msg=document.getElementById('msg');msg.textContent='שולח…';
+ api('/api/me/workouts',{method:'POST',body:JSON.stringify(b)}).then(function(){msg.textContent='✅ הדיווח נשלח למאמן. כל הכבוד!';api('/api/me').then(render)}).catch(function(e){msg.textContent='❌ '+e.message});
+};
+function sendChat(){
+ var inp=document.getElementById('chatIn'),v=inp.value.trim();if(!v)return;
+ var cm=document.getElementById('chatMsg');
+ api('/api/me/messages',{method:'POST',body:JSON.stringify({text:v})}).catch(function(){return api('/api/me/chat',{method:'POST',body:JSON.stringify({text:v})})})
+ .then(function(){inp.value='';cm.textContent='✅ נשלח';loadChat()}).catch(function(e){cm.textContent='❌ '+e.message});
+}
+document.getElementById('chatSend').onclick=sendChat;
+document.getElementById('chatIn').addEventListener('keydown',function(e){if(e.key==='Enter')sendChat()});
+var deferred=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e});
+document.getElementById('installBtn').onclick=function(){
+ if(deferred){deferred.prompt();return}
+ alert('להתקנה כאפליקציה:\nבאייפון: שיתוף ⬆️ ← הוסף למסך הבית\nבאנדרואיד: תפריט ⋮ ← התקן אפליקציה / הוסף למסך הבית');
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
+</script></body></html>
