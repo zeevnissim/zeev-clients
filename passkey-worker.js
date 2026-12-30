@@ -103,7 +103,7 @@ export async function handlePasskey(req, env, url) {
   if (!p.startsWith('/api/passkey/')) return null;
   const info = originInfo(req);
   if (!info) return jsonRes({ error: 'origin not allowed' }, 403);
-  const isCoach = !!env.COACH_PASSWORD && req.headers.get('x-coach') === env.COACH_PASSWORD;
+  const isCoach = !!env.COACH_PASSWORD && (req.headers.get('x-coach-password') || req.headers.get('x-coach')) === env.COACH_PASSWORD;
   try {
     if (p === '/api/passkey/register/options' && req.method === 'POST') {
       if (!isCoach) return jsonRes({ error: 'סיסמה שגויה' }, 401);
