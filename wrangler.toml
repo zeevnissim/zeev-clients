@@ -1,5 +1,5 @@
 name = "zeev-clients-api"
-main = "plan-worker.js"
+main = "fixes-worker.js"
 compatibility_date = "2025-01-01"
 workers_dev = true
 
@@ -7,10 +7,3 @@ workers_dev = true
 binding = "DB"
 database_name = "zeev-clients-db"
 database_id = "0308bd92-592b-492f-9d76-84ebd57cf541"
-
-
-
-
-
-
-
