@@ -70,7 +70,7 @@ function render(d){
  document.getElementById('notesBox').innerHTML=notes.length?notes.map(function(n){return '<div style="padding:5px 0;border-bottom:1px solid #23232b">'+esc(n)+'</div>'}).join(''):'אין הערות עדיין — ההערות שתכתוב בדיווח יופיעו כאן.';
  var ws=(d.workouts||c.workouts||[]).slice(0,7);
  if(ws.length)document.getElementById('hist').innerHTML='<h2>הדיווחים האחרונים</h2><table><tr><th>תאריך</th>'+TOPICS.map(function(t){return '<th>'+t[1].split(' ')[1]+'</th>'}).join('')+'</tr>'
-  +ws.map(function(w){return '<tr><td>'+esc(w.date)+'</td>'+TOPICS.map(function(t){return '<td>'+(w[t[0]]?'✓':'✗')+'</td>'}).join('')+'</tr>'}).join('')+'</table>';
+  +ws.map(function(w){return '<tr><td>'+esc(w.date)+'</td>'+TOPICS.map(function(t){return '<td>'+(w[t[0]]==='בוצע'?'✓':w[t[0]]==='לא בוצע'?'✗':'—')+'</td>'}).join('')+'</tr>'}).join('')+'</table>';
  renderChat(d.messages||c.messages||null);
 }
 function renderChat(list){
@@ -87,7 +87,7 @@ function loadChat(){
 api('/api/me').then(function(d){render(d);loadChat()}).catch(function(e){document.getElementById('planBox').textContent='הקישור אינו תקף או שהשרת לא זמין. פנה למאמן.'});
 document.getElementById('send').onclick=function(){
  var b={date:document.getElementById('wdate').value};
- TOPICS.forEach(function(t){b[t[0]]=!!state[t[0]];b[t[0]+'Note']=document.getElementById('note_'+t[0]).value.trim()});
+ TOPICS.forEach(function(t){b[t[0]]=(state[t[0]]===undefined?'':state[t[0]]?'בוצע':'לא בוצע');b[t[0]+'Note']=document.getElementById('note_'+t[0]).value.trim()});
  var msg=document.getElementById('msg');msg.textContent='שולח…';
  api('/api/me/workouts',{method:'POST',body:JSON.stringify(b)}).then(function(){msg.textContent='✅ הדיווח נשלח למאמן. כל הכבוד!';api('/api/me').then(render)}).catch(function(e){msg.textContent='❌ '+e.message});
 };
