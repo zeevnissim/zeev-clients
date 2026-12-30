@@ -34,11 +34,11 @@ openClientProfile=function(id){origProfile(id);var c=orig[String(id)];var box=do
  var div=document.createElement('div');div.className='card';div.style.marginTop='16px';
  div.innerHTML='<h3>דיווחי לקוח לפי תאריך</h3>'+(link?'<p>קישור דיווח אישי: <a href="'+esc(link)+'" target="_blank" dir="ltr">'+esc(link)+'</a> <button class="btn" onclick="navigator.clipboard.writeText(\''+esc(link)+'\')">העתק</button></p>':'<p>אין עדיין קישור דיווח</p>')+(rows?'<div style="overflow:auto"><table><thead><tr><th>תאריך</th>'+TOPICS.map(function(t){return '<th>'+t[1]+'</th>'}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>':'<p>אין דיווחים עדיין</p>')+'<p><button class="btn" onclick="if(confirm(\'למחוק את הלקוח?\')){state.clients=state.clients.filter(function(x){return String(x.id)!==\''+esc(id)+'\'});saveState();closeModal(\'clientProfileModal\');renderAll()}">מחיקת לקוח</button> <a class="btn" href="/old.html">הממשק הישן (גיבוי)</a></p>';
  box.appendChild(div)};
-function gate(){
- var d=document.createElement('div');d.id='coachGate';d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center';
+function gate(){state.clients=[];state.activity=[];try{renderAll()}catch(e){}
+ var d=document.createElement('div');d.id='coachGate';d.style.cssText='position:fixed;inset:0;z-index:9999;background:#0b0b10;display:flex;align-items:center;justify-content:center';
  d.innerHTML='<form id="coachGateForm" style="background:#141419;color:#fff;padding:28px;border-radius:16px;max-width:360px;width:90%;text-align:center"><h2>🔒 כניסת מאמן</h2><p>הנתונים נשמרים בשרת ומוגנים בסיסמה שלך בלבד.</p><input id="coachGatePw" type="password" placeholder="סיסמת מאמן" autocomplete="current-password" style="width:100%;padding:12px;border-radius:10px;margin:12px 0"><button class="btn btn-primary" style="width:100%">כניסה</button><p id="coachGateMsg"></p><p><a href="/old.html" style="color:#aaa">הממשק הישן</a></p></form>';
  document.body.appendChild(d);
- document.getElementById('coachGateForm').onsubmit=function(e){e.preventDefault();sessionStorage.setItem('coachPw',document.getElementById('coachGatePw').value);load()};
+ document.getElementById('coachGateForm').onsubmit=function(e){e.preventDefault();var v=document.getElementById('coachGatePw').value.trim();if(!v){document.getElementById('coachGateMsg').textContent='יש להזין סיסמה';return}sessionStorage.setItem('coachPw',v);load()};
 }
 function load(){
  api('/api/coach/clients').then(function(d){var g=document.getElementById('coachGate');if(g)g.remove();apply(d.clients||[])}).catch(function(e){sessionStorage.removeItem('coachPw');if(!document.getElementById('coachGate'))gate();var m=document.getElementById('coachGateMsg');if(m)m.textContent=e.message||'סיסמה שגויה'});
