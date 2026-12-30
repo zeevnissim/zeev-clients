@@ -641,7 +641,7 @@
       outline: none;
       transition: border-color 0.15s ease;
     }
-    .input:focus, .select:focus, .textarea:focus {
+    /* Typed text readable in every theme, incl. fields without .input (coach gate): light on dark / dark on light. */ [data-theme="black-red"], [data-theme="black-silver"], [data-theme="midnight-gold"] { color-scheme: dark; } [data-theme="red-light"], [data-theme="navy-light"], [data-theme="graphite-silver"] { color-scheme: light; } input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea { background-color: var(--bg-elevated); color: var(--text); caret-color: var(--text); } input::placeholder, textarea::placeholder { color: var(--text-muted); opacity: 1; } select option { background-color: var(--bg-elevated); color: var(--text); } input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, textarea:-webkit-autofill, select:-webkit-autofill { -webkit-text-fill-color: var(--text); -webkit-box-shadow: 0 0 0 1000px var(--bg-elevated) inset; caret-color: var(--text); } .input:focus, .select:focus, .textarea:focus {
       border-color: var(--accent);
     }
     .label {
