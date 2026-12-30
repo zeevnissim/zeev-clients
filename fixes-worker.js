@@ -62,11 +62,13 @@ async function putClients(req,env){
  for(let i=0;i<stmts.length;i+=40)await env.DB.batch(stmts.slice(i,i+40));
  return json({ok:true,clients:await allClients(env)});
 }
+import { handlePasskey } from './passkey-worker.js';
 export default{async fetch(req,env,ctx){
  const u=new URL(req.url);
  const isClients=u.pathname==='/api/coach/clients';
+ 
  const isState=u.pathname==='/api/coach/state';
- if(!isClients&&!isState)return base.fetch(req,env,ctx);
+ if(u.pathname.startsWith('/api/passkey/'))return handlePasskey(req,env,u); if(!isClients&&!isState)return base.fetch(req,env,ctx);
  if(req.method==='OPTIONS')return new Response(null,{headers:CORS});
  try{
   if(!env.COACH_PASSWORD||req.headers.get('x-coach-password')!==env.COACH_PASSWORD)return json({error:'נדרשת סיסמת מאמן'},401);
