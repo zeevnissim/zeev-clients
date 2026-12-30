@@ -1,0 +1,87 @@
+import base from './plan-worker.js';
+const PROFILE=['email','level','target','birthdate','renewal','notes','status','planId','adherence'];
+const CORS={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET,PUT,POST,DELETE,OPTIONS','Access-Control-Allow-Headers':'Content-Type,x-coach-password'};
+const json=(o,st=200)=>new Response(JSON.stringify(o),{status:st,headers:{'Content-Type':'application/json; charset=utf-8',...CORS}});
+const str=(v,n=500)=>v==null?'':String(v).slice(0,n);
+const num=v=>{const n=Number(v);return Number.isFinite(n)?n:null};
+function ageFrom(b){if(!b)return null;const d=new Date(b+'T00:00:00');if(isNaN(d))return null;const t=new Date();let a=t.getFullYear()-d.getFullYear();const m=t.getMonth()-d.getMonth();if(m<0||(m===0&&t.getDate()<d.getDate()))a--;return a>=0&&a<130?a:null}
+function slugBase(n){return str(n,80).trim().toLowerCase().replace(/[^a-z0-9\u0590-\u05FF]+/g,'-').replace(/^-+|-+$/g,'')||'client'}
+const code=()=>Math.random().toString(36).slice(2,8);
+async function ensure(env){
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS app_state(key TEXT PRIMARY KEY,value TEXT,updated TEXT)").run();
+ const cols=await env.DB.prepare("PRAGMA table_info(clients)").all();
+ if(!cols.results.some(c=>c.name==='profile'))await env.DB.prepare("ALTER TABLE clients ADD COLUMN profile TEXT").run();
+}
+async function allClients(env){
+ const [cs,ws,ms]=await Promise.all([
+  env.DB.prepare('SELECT * FROM clients ORDER BY created').all(),
+  env.DB.prepare('SELECT * FROM workouts ORDER BY date').all(),
+  env.DB.prepare('SELECT * FROM measures ORDER BY date').all()]);
+ return cs.results.map(c=>{let p={};try{p=JSON.parse(c.profile||'{}')}catch(e){}
+  const birthdate=p.birthdate||'';const age=ageFrom(birthdate);
+  return {...c,...p,birthdate,age:age==null?c.age:age,profile:p,
+   workouts:ws.results.filter(w=>String(w.client_id)===String(c.id)),
+   measures:ms.results.filter(m=>String(m.client_id)===String(c.id))}});
+}
+async function putClients(req,env){
+ const body=await req.json().catch(()=>null);
+ if(!body||!Array.isArray(body.clients))return json({error:'בקשה לא תקינה'},400);
+ const existing=await allClients(env);const byId=new Map(existing.map(c=>[String(c.id),c]));
+ const slugOwner=new Map(existing.filter(c=>c.slug).map(c=>[c.slug,String(c.id)]));
+ const tokenOwner=new Map(existing.filter(c=>c.token).map(c=>[c.token,String(c.id)]));
+ const stmts=[];const deleted=Array.isArray(body.deleted)?body.deleted.map(String):[];
+ for(const raw of body.clients.slice(0,500)){
+  if(!raw||raw.id==null||!str(raw.name).trim())continue;
+  const id=String(raw.id);const old=byId.get(id)||{};
+  const pick=(k,oldv)=>raw[k]===undefined?oldv:raw[k];
+  const profile={...(old.profile||{})};
+  for(const k of PROFILE){const v=raw[k]!==undefined?raw[k]:(raw.profile?raw.profile[k]:undefined);if(v!==undefined)profile[k]=typeof v==='string'?str(v,2000):v}
+  let plan=pick('plan',old.plan||'');
+  if(typeof plan==='string'&&plan.startsWith('data:')&&plan.length>8000)plan=old.plan||'';
+  plan=str(plan,8000);
+  let slug=str(pick('slug',old.slug||''),120)||(slugBase(raw.name)+'-'+code());
+  if(slugOwner.has(slug)&&slugOwner.get(slug)!==id)slug=slug+'-'+code();
+  slugOwner.set(slug,id);
+  let token=str(pick('token',old.token||''),120)||code()+code();
+  if(tokenOwner.has(token)&&tokenOwner.get(token)!==id)token=code()+code();
+  tokenOwner.set(token,id);
+  const age=ageFrom(profile.birthdate);
+  stmts.push(env.DB.prepare(`INSERT INTO clients(id,name,phone,goal,age,height,startWeight,plan,category,token,created,slug,profile) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,phone=excluded.phone,goal=excluded.goal,age=excluded.age,height=excluded.height,startWeight=excluded.startWeight,plan=excluded.plan,category=excluded.category,token=excluded.token,slug=excluded.slug,profile=excluded.profile`)
+   .bind(id,str(raw.name,200),str(pick('phone',old.phone),50),str(pick('goal',old.goal),500),age==null?(pick('age',old.age)==null?null:str(pick('age',old.age),10)):String(age),num(pick('height',old.height)),num(pick('startWeight',old.startWeight)),plan,str(pick('category',old.category),100),token,str(pick('created',old.created)||new Date().toISOString(),50),slug,JSON.stringify(profile).slice(0,8000)));
+  if(Array.isArray(raw.workouts))for(const w of raw.workouts.slice(0,2000)){
+   if(!w)continue;stmts.push(env.DB.prepare('INSERT OR REPLACE INTO workouts(id,client_id,date,type,notes) VALUES(?,?,?,?,?)')
+    .bind(str(w.id||(id+'-'+(w.date||'')+'-'+code()),120),id,str(w.date,30),str(w.type,200),str(w.notes,2000)));}
+  if(Array.isArray(raw.measures))for(const m of raw.measures.slice(0,2000)){
+   if(!m)continue;stmts.push(env.DB.prepare('INSERT OR REPLACE INTO measures(id,client_id,date,weight,waist,bodyFat) VALUES(?,?,?,?,?,?)')
+    .bind(str(m.id||(id+'-m-'+(m.date||'')+'-'+code()),120),id,str(m.date,30),num(m.weight),num(m.waist),num(m.bodyFat)));}
+ }
+ for(const id of deleted.slice(0,500)){
+  stmts.push(env.DB.prepare('DELETE FROM workouts WHERE client_id=?').bind(id));
+  stmts.push(env.DB.prepare('DELETE FROM measures WHERE client_id=?').bind(id));
+  stmts.push(env.DB.prepare('DELETE FROM clients WHERE id=?').bind(id));}
+ for(let i=0;i<stmts.length;i+=40)await env.DB.batch(stmts.slice(i,i+40));
+ return json({ok:true,clients:await allClients(env)});
+}
+export default{async fetch(req,env,ctx){
+ const u=new URL(req.url);
+ const isClients=u.pathname==='/api/coach/clients';
+ const isState=u.pathname==='/api/coach/state';
+ if(!isClients&&!isState)return base.fetch(req,env,ctx);
+ if(req.method==='OPTIONS')return new Response(null,{headers:CORS});
+ try{
+  if(!env.COACH_PASSWORD||req.headers.get('x-coach-password')!==env.COACH_PASSWORD)return json({error:'נדרשת סיסמת מאמן'},401);
+  await ensure(env);
+  if(isClients&&req.method==='GET')return json({ok:true,clients:await allClients(env)});
+  if(isClients&&req.method==='PUT')return await putClients(req,env);
+  if(isState&&req.method==='GET'){
+   const r=await env.DB.prepare("SELECT value,updated FROM app_state WHERE key='coach'").first();
+   return json({ok:true,state:r?JSON.parse(r.value||'{}'):{},updated:r?r.updated:null});}
+  if(isState&&req.method==='PUT'){
+   const body=await req.json().catch(()=>null);const value=JSON.stringify(body&&body.state||{});
+   if(value.length>1500000)return json({error:'הנתונים גדולים מדי לשמירה'},413);
+   const updated=new Date().toISOString();
+   await env.DB.prepare("INSERT INTO app_state(key,value,updated) VALUES('coach',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated=excluded.updated").bind(value,updated).run();
+   return json({ok:true,updated});}
+  return json({error:'לא נמצא'},404);
+ }catch(e){console.error('fixes-worker',e&&e.stack||e);return json({error:'שגיאת שרת',detail:str(e&&e.message,200)},500)}
+}};
