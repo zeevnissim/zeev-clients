@@ -71,7 +71,7 @@ export default{async fetch(req,env,ctx){
  if(u.pathname.startsWith('/api/passkey/'))return handlePasskey(req,env,u); if(!isClients&&!isState)return base.fetch(req,env,ctx);
  if(req.method==='OPTIONS')return new Response(null,{headers:CORS});
  try{
-  if(!env.COACH_PASSWORD||req.headers.get('x-coach-password')!==env.COACH_PASSWORD)return json({error:'נדרשת סיסמת מאמן'},401);
+  if(!env.COACH_PASSWORD||(req.headers.get('x-coach-password')||req.headers.get('x-coach'))!==env.COACH_PASSWORD)return json({error:'נדרשת סיסמת מאמן'},401);
   await ensure(env);
   if(isClients&&req.method==='GET')return json({ok:true,clients:await allClients(env)});
   if(isClients&&req.method==='PUT')return await putClients(req,env);
