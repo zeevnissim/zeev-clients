@@ -114,3 +114,6 @@ setInterval(enhance,2000);setTimeout(enhance,300);
 
 // birthdate is collected from the profile form at save time via pendingExtra
 setInterval(function(){var bd=document.getElementById('pe_birthdate'),nm=document.getElementById('pe_name');if(bd&&nm&&nm.value)window.__fixBirth={name:nm.value,birthdate:bd.value}},500);
+
+/* Coach header fix: gate sends X-Coach, fixes-worker checks x-coach-password. Send both. */
+(function(){var f=window.fetch;window.fetch=function(input,init){try{var url=typeof input==='string'?input:(input&&input.url)||'';if(url.indexOf('/api/coach/')!==-1){init=init||{};var h=new Headers(init.headers||(input&&input.headers)||{});var p=h.get('x-coach-password')||h.get('x-coach')||sessionStorage.getItem('coachPw');if(p){h.set('x-coach',p);h.set('x-coach-password',p);init.headers=h;}}}catch(e){}return f(input,init);};})();
