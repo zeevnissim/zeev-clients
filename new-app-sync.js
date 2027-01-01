@@ -57,7 +57,7 @@ openClientProfile=function(id){
      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(function(){alert('הקישור הועתק')}).catch(function(){fallbackCopy(link)})}
      else fallbackCopy(link);
     }else if(kind==='whatsapp'){
-     var phone=String(c.phone||'').replace(/\\D/g,'');if(phone.indexOf('00')===0)phone=phone.slice(2);if(phone.charAt(0)==='0')phone='972'+phone.slice(1);else if(phone.length===9&&phone.charAt(0)==='5')phone='972'+phone;
+     var phone=String(c.phone||'').replace(/\D/g,'');if(phone.indexOf('00')===0)phone=phone.slice(2);if(phone.charAt(0)==='0')phone='972'+phone.slice(1);else if(phone.length===9&&phone.charAt(0)==='5')phone='972'+phone;
      window.open((phone?'https://wa.me/'+phone:'https://wa.me/')+'?text='+encodeURIComponent(text),'_blank','noopener');
     }else if(kind==='email'){
      location.href='mailto:'+encodeURIComponent(c.email||'')+'?subject='+encodeURIComponent('הקישור האישי שלך')+'&body='+encodeURIComponent(text);
