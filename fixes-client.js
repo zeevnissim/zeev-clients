@@ -105,7 +105,7 @@ document.addEventListener('click',function(e){
 },true);
 function enhanceKpi(){
  document.querySelectorAll('.kpi-card').forEach(function(card,i){if(card.dataset.fix)return;card.dataset.fix='1';card.style.cursor='pointer';card.title='לחץ לפתיחת הנתונים';
-  card.addEventListener('click',function(){var view=i===3?'images':(i===0?'clients':'stats');if(typeof showView==='function')showView(view);setTimeout(function(){ensureFilters();applyFilters();var t=document.getElementById(view==='clients'?'clientsTableBody':'view-'+view);if(t)t.scrollIntoView({behavior:'smooth'})},80)})});
+  card.addEventListener('click',function(){var view=i===3?'images':(i===0?'clients':'stats');if(typeof showView==='function')switchView(view);setTimeout(function(){ensureFilters();applyFilters();var t=document.getElementById(view==='clients'?'clientsTableBody':'view-'+view);if(t)t.scrollIntoView({behavior:'smooth'})},80)})});
 }
 function enhance(){try{ensureFilters();applyFilters();enhanceProfile();enhanceAdd();enhanceKpi()}catch(e){console.warn('fixes enhance',e)}}
 new MutationObserver(function(){clearTimeout(window.__fixT);window.__fixT=setTimeout(enhance,120)}).observe(document.body,{childList:true,subtree:true});
