@@ -28,12 +28,57 @@ function sync(){
 }
 var origSave=saveState;saveState=function(){origSave();clearTimeout(syncT);syncT=setTimeout(sync,600)};
 var origProfile=openClientProfile;
-openClientProfile=function(id){origProfile(id);var c=orig[String(id)];var box=document.getElementById('clientProfileContent');if(!c||!box)return;
- var link=c.slug?'https://zeev-clients.vercel.app/report/'+c.slug:'';
- var rows=(c.workouts||[]).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).slice(0,14).map(function(w){return '<tr><td>'+esc(w.date)+'</td>'+TOPICS.map(function(t){return '<td>'+(w[t[0]]==='בוצע'?'✓':w[t[0]]==='לא בוצע'?'✗':'—')+'</td>'}).join('')+'</tr>'}).join('');
- var div=document.createElement('div');div.className='card';div.style.marginTop='16px'; var shareText='שלום '+(c.name||'')+', זה הכרטיס/הדוח האישי שלך אצל זאב ניסים: '+link; var phone=String(c.phone||'').replace(/\D/g,'');if(phone.indexOf('00')===0)phone=phone.slice(2);if(phone.charAt(0)==='0')phone='972'+phone.slice(1);else if(phone.length===9&&phone.charAt(0)==='5')phone='972'+phone; var waLink=phone?'https://wa.me/'+phone+'?text='+encodeURIComponent(shareText):'https://api.whatsapp.com/send?text='+encodeURIComponent(shareText); var email=String(c.email||c.mail||c.emailAddress||'').trim().replace(/[\s<>"']/g,''); var mailLink='mailto:'+encodeURI(email)+'?subject='+encodeURIComponent('הכרטיס האישי שלך – זאב ניסים')+'&body='+encodeURIComponent(shareText); var shareBtns='<p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><a class="btn" href="'+esc(waLink)+'" target="_blank" rel="noopener" style="background:#25D366;color:#fff;text-decoration:none">שליחה בוואטסאפ'+(phone?'':' (בחירת איש קשר)')+'</a><a class="btn" href="'+esc(mailLink)+'" style="text-decoration:none">שליחה במייל'+(email?'':' (בחירת כתובת)')+'</a></p>';
- div.innerHTML='<h3>דיווחי לקוח לפי תאריך</h3>'+(link?'<p>קישור דיווח אישי: <a href="'+esc(link)+'" target="_blank" dir="ltr">'+esc(link)+'</a> <button class="btn" onclick="navigator.clipboard.writeText(\''+esc(link)+'\')">העתק</button></p>'+shareBtns:'<p>אין עדיין קישור דיווח</p>')+(rows?'<div style="overflow:auto"><table><thead><tr><th>תאריך</th>'+TOPICS.map(function(t){return '<th>'+t[1]+'</th>'}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>':'<p>אין דיווחים עדיין</p>')+'<p><button class="btn" onclick="if(confirm(\'למחוק את הלקוח?\')){state.clients=state.clients.filter(function(x){return String(x.id)!==\''+esc(id)+'\'});saveState();closeModal(\'clientProfileModal\');renderAll()}">מחיקת לקוח</button> <a class="btn" href="/old.html">הממשק הישן (גיבוי)</a></p>';
- box.appendChild(div)};
+openClientProfile=function(id){
+ origProfile(id);
+ var c=orig[String(id)];
+ var box=document.getElementById('modalBox');
+ if(!c||!box)return;
+ var old=document.getElementById('clientShareCard');
+ if(old)old.remove();
+ var path=c.slug?('/report/'+encodeURIComponent(c.slug)):(c.token?('/t/'+encodeURIComponent(c.token)):'');
+ var link=path?(location.origin+path):'';
+ var card=document.createElement('div');
+ card.id='clientShareCard';card.className='card';card.style.marginTop='16px';
+ var title=document.createElement('h3');title.textContent='שיתוף קישור אישי עם הלקוח';
+ card.appendChild(title);
+ var desc=document.createElement('p');desc.textContent='שלח ללקוח את הקישור הפרטי שלו כדי שיוכל לדווח על אימונים ולצפות בתוכנית ובהתקדמות.';
+ card.appendChild(desc);
+ if(!link){
+  var missing=document.createElement('p');missing.textContent='עדיין אין קישור אישי ללקוח. רענן את פרטי הלקוח מהשרת ונסה שוב.';card.appendChild(missing);
+ }else{
+  var a=document.createElement('a');a.href=link;a.textContent=link;a.target='_blank';a.rel='noopener noreferrer';a.dir='ltr';a.style.cssText='display:block;word-break:break-all;margin:8px 0';card.appendChild(a);
+  var actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:10px';
+  function addButton(label,kind){
+   var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=label;
+   b.addEventListener('click',function(){
+    if(typeof window.__shareClient==='function'){window.__shareClient(id,kind);return}
+    var text='שלום '+(c.name||'')+', זה הקישור האישי שלך לדיווח אצל זאב ניסים: '+link;
+    if(kind==='copy'){
+     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(function(){alert('הקישור הועתק')}).catch(function(){fallbackCopy(link)})}
+     else fallbackCopy(link);
+    }else if(kind==='whatsapp'){
+     var phone=String(c.phone||'').replace(/\\D/g,'');if(phone.indexOf('00')===0)phone=phone.slice(2);if(phone.charAt(0)==='0')phone='972'+phone.slice(1);else if(phone.length===9&&phone.charAt(0)==='5')phone='972'+phone;
+     window.open((phone?'https://wa.me/'+phone:'https://wa.me/')+'?text='+encodeURIComponent(text),'_blank','noopener');
+    }else if(kind==='email'){
+     location.href='mailto:'+encodeURIComponent(c.email||'')+'?subject='+encodeURIComponent('הקישור האישי שלך')+'&body='+encodeURIComponent(text);
+    }else if(navigator.share){navigator.share({title:'הקישור האישי שלך',text:text,url:link}).catch(function(){})}
+    else fallbackCopy(link);
+   });
+   actions.appendChild(b);
+  }
+  function fallbackCopy(value){
+   var t=document.createElement('textarea');t.value=value;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();
+   try{document.execCommand('copy');alert('הקישור הועתק')}catch(e){alert('לא ניתן להעתיק אוטומטית. סמן והעתק את הקישור.')}
+   t.remove();
+  }
+  addButton('💬 שליחה בוואטסאפ','whatsapp');
+  addButton('✉️ שליחה במייל','email');
+  addButton('📋 העתקת קישור','copy');
+  addButton('↗ שיתוף','system');
+  card.appendChild(actions);
+ }
+ box.appendChild(card);
+};
 function gate(){['clients','activity','imageReports','imagePlans','liveWorkouts','workouts','reports'].forEach(function(k){state[k]=[]});try{renderAll()}catch(e){}var hs=document.createElement('style');hs.id='coachGateHide';hs.textContent='body>*:not(#coachGate){display:none!important}';document.head.appendChild(hs);
  var d=document.createElement('div');d.id='coachGate';d.style.cssText='position:fixed;inset:0;z-index:9999;background:#0b0b10;display:flex;align-items:center;justify-content:center';
  d.innerHTML='<form id="coachGateForm" style="background:#141419;color:#fff;padding:28px;border-radius:16px;max-width:360px;width:90%;text-align:center"><div id="coachGateLogo"></div><input id="coachGatePw" type="password" placeholder="סיסמת מאמן" autocomplete="current-password" style="width:100%;padding:12px;border-radius:10px;margin:12px 0"><button class="btn btn-primary" style="width:100%">כניסה</button><p id="coachGateMsg"></p></form>';
