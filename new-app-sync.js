@@ -51,7 +51,7 @@ openClientProfile=function(id){
   function addButton(label,kind){
    var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=label;
    b.addEventListener('click',function(){
-    if(typeof window.__shareClient==='function'){window.__shareClient(id,kind);return}
+    if(typeof window.__shareClient==='function'&&c.slug){window.__shareClient(id,kind);return}
     var text='שלום '+(c.name||'')+', זה הקישור האישי שלך לדיווח אצל זאב ניסים: '+link;
     if(kind==='copy'){
      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(function(){alert('הקישור הועתק')}).catch(function(){fallbackCopy(link)})}
