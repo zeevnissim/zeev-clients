@@ -8,9 +8,27 @@ function ageFrom(b){if(!b)return null;const d=new Date(b+'T00:00:00');if(isNaN(d
 function slugBase(n){return str(n,80).trim().toLowerCase().replace(/[^a-z0-9\u0590-\u05FF]+/g,'-').replace(/^-+|-+$/g,'')||'client'}
 const code=()=>Math.random().toString(36).slice(2,8);
 async function ensure(env){
- await env.DB.prepare("CREATE TABLE IF NOT EXISTS app_state(key TEXT PRIMARY KEY,value TEXT,updated TEXT)").run();
+ await env.DB.batch([
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS app_state(key TEXT PRIMARY KEY,value TEXT,updated TEXT)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS clients (id TEXT PRIMARY KEY,name TEXT,phone TEXT,goal TEXT,age TEXT,height TEXT,startWeight TEXT,plan TEXT,token TEXT UNIQUE,created TEXT,slug TEXT,category TEXT,profile TEXT)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS workouts (id TEXT PRIMARY KEY,client_id TEXT,date TEXT,type TEXT,notes TEXT,source TEXT,cardio TEXT,speed REAL,incline REAL,duration REAL,distance REAL,strength TEXT,stretch TEXT,posture TEXT,swimming TEXT)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS measures (id TEXT PRIMARY KEY,client_id TEXT,date TEXT,weight REAL,bodyfat REAL,waist REAL,chest REAL,hips REAL,arm REAL,thigh REAL,source TEXT)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS plan_files (client_id TEXT PRIMARY KEY,name TEXT,mime TEXT,size INTEGER,updated TEXT)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS plan_chunks (client_id TEXT,idx INTEGER,data TEXT,PRIMARY KEY(client_id,idx))"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT,client_id TEXT,sender TEXT,text TEXT,created TEXT)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS gym_programs (client_id TEXT PRIMARY KEY,data TEXT,updated TEXT)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS steps (client_id TEXT,date TEXT,steps INTEGER,source TEXT,PRIMARY KEY(client_id,date))")
+ ]);
  const cols=await env.DB.prepare("PRAGMA table_info(clients)").all();
  if(!cols.results.some(c=>c.name==='profile'))await env.DB.prepare("ALTER TABLE clients ADD COLUMN profile TEXT").run();
+ if(!cols.results.some(c=>c.name==='slug'))await env.DB.prepare("ALTER TABLE clients ADD COLUMN slug TEXT").run();
+ const migrations=[
+  ['workouts','source','TEXT'],['workouts','cardio','TEXT'],['workouts','speed','REAL'],['workouts','incline','REAL'],['workouts','duration','REAL'],['workouts','distance','REAL'],['workouts','strength','TEXT'],['workouts','stretch','TEXT'],['workouts','posture','TEXT'],['workouts','swimming','TEXT'],
+  ['measures','bodyfat','REAL'],['measures','waist','REAL'],['measures','chest','REAL'],['measures','hips','REAL'],['measures','arm','REAL'],['measures','thigh','REAL'],['measures','source','TEXT']
+ ];
+ for(const [table,column,type] of migrations){
+  try{const info=await env.DB.prepare('PRAGMA table_info('+table+')').all();if(!info.results.some(c=>c.name.toLowerCase()===column.toLowerCase()))await env.DB.prepare('ALTER TABLE '+table+' ADD COLUMN '+column+' '+type).run()}catch(e){}
+ }
 }
 async function allClients(env){
  const [cs,ws,ms]=await Promise.all([
@@ -48,17 +66,29 @@ async function putClients(req,env){
   const age=ageFrom(profile.birthdate);
   stmts.push(env.DB.prepare(`INSERT INTO clients(id,name,phone,goal,age,height,startWeight,plan,category,token,created,slug,profile) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,phone=excluded.phone,goal=excluded.goal,age=excluded.age,height=excluded.height,startWeight=excluded.startWeight,plan=excluded.plan,category=excluded.category,token=excluded.token,slug=excluded.slug,profile=excluded.profile`)
    .bind(id,str(raw.name,200),str(pick('phone',old.phone),50),str(pick('goal',old.goal),500),age==null?(pick('age',old.age)==null?null:str(pick('age',old.age),10)):String(age),num(pick('height',old.height)),num(pick('startWeight',old.startWeight)),plan,str(pick('category',old.category),100),token,str(pick('created',old.created)||new Date().toISOString(),50),slug,JSON.stringify(profile).slice(0,8000)));
-  if(Array.isArray(raw.workouts))for(const w of raw.workouts.slice(0,2000)){
-   if(!w)continue;stmts.push(env.DB.prepare('INSERT OR REPLACE INTO workouts(id,client_id,date,type,notes) VALUES(?,?,?,?,?)')
-    .bind(str(w.id||(id+'-'+(w.date||'')+'-'+code()),120),id,str(w.date,30),str(w.type,200),str(w.notes,2000)));}
-  if(Array.isArray(raw.measures))for(const m of raw.measures.slice(0,2000)){
-   if(!m)continue;stmts.push(env.DB.prepare('INSERT OR REPLACE INTO measures(id,client_id,date,weight,waist,bodyFat) VALUES(?,?,?,?,?,?)')
-    .bind(str(m.id||(id+'-m-'+(m.date||'')+'-'+code()),120),id,str(m.date,30),num(m.weight),num(m.waist),num(m.bodyFat)));}
+  if(Array.isArray(raw.workouts)){
+   stmts.push(env.DB.prepare('DELETE FROM workouts WHERE client_id=?').bind(id));
+   for(const w of raw.workouts.slice(0,2000)){
+    if(!w)continue;
+    stmts.push(env.DB.prepare('INSERT OR REPLACE INTO workouts(id,client_id,date,type,notes,source,cardio,speed,incline,duration,distance,strength,stretch,posture,swimming) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+     .bind(str(w.id||(id+'-'+(w.date||'')+'-'+code()),120),id,str(w.date,30),str(w.type,200),str(w.notes,2000),str(w.source,40),str(w.cardio,200),num(w.speed),num(w.incline),num(w.duration),num(w.distance),str(w.strength,200),str(w.stretch,200),str(w.posture,200),str(w.swimming,200)));
+   }
+  }
+  if(Array.isArray(raw.measures)){
+   stmts.push(env.DB.prepare('DELETE FROM measures WHERE client_id=?').bind(id));
+   for(const m of raw.measures.slice(0,2000)){
+    if(!m)continue;
+    stmts.push(env.DB.prepare('INSERT OR REPLACE INTO measures(id,client_id,date,weight,bodyfat,waist,chest,hips,arm,thigh,source) VALUES(?,?,?,?,?,?,?,?,?,?,?)')
+     .bind(str(m.id||(id+'-m-'+(m.date||'')+'-'+code()),120),id,str(m.date,30),num(m.weight),num(m.bodyfat!==undefined?m.bodyfat:(m.bodyFat!==undefined?m.bodyFat:m.fat)),num(m.waist),num(m.chest),num(m.hips),num(m.arm),num(m.thigh),str(m.source,40)));
+   }
+  }
  }
  for(const id of deleted.slice(0,500)){
-  stmts.push(env.DB.prepare('DELETE FROM workouts WHERE client_id=?').bind(id));
-  stmts.push(env.DB.prepare('DELETE FROM measures WHERE client_id=?').bind(id));
-  stmts.push(env.DB.prepare('DELETE FROM clients WHERE id=?').bind(id));}
+  for(const table of ['plan_chunks','plan_files','messages','gym_programs','steps','workouts','measures']){
+   stmts.push(env.DB.prepare('DELETE FROM '+table+' WHERE client_id=?').bind(id));
+  }
+  stmts.push(env.DB.prepare('DELETE FROM clients WHERE id=?').bind(id));
+ }
  for(let i=0;i<stmts.length;i+=40)await env.DB.batch(stmts.slice(i,i+40));
  return json({ok:true,clients:await allClients(env)});
 }
